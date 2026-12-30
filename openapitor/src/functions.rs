@@ -1,7 +1,7 @@
 //! Utilities for generating rust functions from an OpenAPI spec.
 
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, HashSet},
     fmt::Write as _,
 };
 
@@ -22,12 +22,11 @@ fn generate_websocket_fn(
     name: &str,
     method: &http::Method,
     op: &openapiv3::Operation,
+    fn_name: &str,
     global_params: &[openapiv3::ReferenceOr<openapiv3::Parameter>],
     opts: &crate::Opts,
 ) -> Result<(TokenStream, HashMap<String, String>)> {
     let docs = generate_docs(type_space, name, method, op, global_params)?;
-    // Get the function name.
-    let fn_name = op.get_fn_name()?;
     let fn_name_ident = format_ident!("{}", fn_name);
     let response_type = quote!((reqwest::Upgraded, http::HeaderMap));
     // Get the function args.
@@ -121,6 +120,68 @@ pub fn generate_files(
     // Make a spec we can modify for the docs.
     let mut new_spec = type_space.spec.clone();
 
+    // Pre-compute collision-free function names for all operations.
+    //
+    // Function names are derived from the operation id by stripping tag
+    // stutters, which can make two different operations collapse to the
+    // same name (e.g. `email_documents` and `documents_email_document`
+    // both reduce to `email` within the `documents` tag). Resolve such
+    // collisions here, in generation order, with a fallback ladder:
+    //
+    // 1. The stutter-stripped name (the normal case).
+    // 2. The full snake_case operation id, without stutter stripping.
+    // 3. A numeric suffix on the first of those two.
+    let mut used_fn_names: BTreeMap<String, HashSet<String>> = Default::default();
+    let mut resolved_fn_names: HashMap<(String, String), String> = Default::default();
+    for (path_name, path) in type_space.spec.paths.iter() {
+        let path_op = path.item()?;
+        // The method order has to match the order the generation loop
+        // below calls `gen` for, so that names resolve the same way.
+        let methods = [
+            (http::Method::GET, path_op.get.as_ref()),
+            (http::Method::PUT, path_op.put.as_ref()),
+            (http::Method::POST, path_op.post.as_ref()),
+            (http::Method::DELETE, path_op.delete.as_ref()),
+            (http::Method::HEAD, path_op.head.as_ref()),
+            (http::Method::PATCH, path_op.patch.as_ref()),
+            (http::Method::TRACE, path_op.trace.as_ref()),
+        ];
+        for (method, op) in methods {
+            let Some(op) = op else {
+                continue;
+            };
+            let tag = op.get_tag()?;
+            let mut candidate = op.get_fn_name()?;
+            let used = used_fn_names.entry(tag).or_default();
+            if used.contains(&candidate) {
+                // The name is already taken by another operation within
+                // the same tag. Fall back to the full snake_case
+                // operation id.
+                let full = inflector::cases::snakecase::to_snake_case(
+                    &op.operation_id
+                        .as_ref()
+                        .ok_or_else(|| anyhow::anyhow!("operation has no operation_id"))?
+                        .to_string(),
+                );
+                if !used.contains(&full) {
+                    candidate = full;
+                } else {
+                    // Still taken, append a numeric suffix.
+                    let mut suffix = 2;
+                    while used.contains(&format!("{full}_{suffix}")) {
+                        suffix += 1;
+                    }
+                    candidate = format!("{full}_{suffix}");
+                }
+            }
+            used.insert(candidate.clone());
+            resolved_fn_names.insert((
+                path_name.to_string(),
+                method.as_str().to_string(),
+            ), candidate);
+        }
+    }
+
     for (name, path) in type_space.clone().spec.paths.iter() {
         let op = path.item()?;
 
@@ -139,17 +200,32 @@ pub fn generate_files(
             };
 
             let tag = op.get_tag()?;
+
+            // Get the collision-free function name that was resolved for
+            // this operation in the pre-pass above.
+            let fn_name = resolved_fn_names
+                .get(&(name.to_string(), method.as_str().to_string()))
+                .ok_or_else(|| {
+                    anyhow::anyhow!("no resolved function name for {name} {method:?}")
+                })?
+                .clone();
+
             let example = if op.extensions.contains_key("x-dropshot-websocket") {
-                let (function, example) =
-                    generate_websocket_fn(type_space, name, method, op, global_params, opts)?;
+                let (function, example) = generate_websocket_fn(
+                    type_space,
+                    name,
+                    method,
+                    op,
+                    &fn_name,
+                    global_params,
+                    opts,
+                )?;
                 add_fn_to_tag(&mut tag_files, &tag, &function)?;
                 example
             } else {
                 // Get the docs.
                 let docs = generate_docs(type_space, name, method, op, global_params)?;
 
-                // Get the function name.
-                let fn_name = op.get_fn_name()?;
                 let fn_name_ident = format_ident!("{}", fn_name);
 
                 // Get the response for the function.
@@ -202,6 +278,7 @@ pub fn generate_files(
                     method,
                     &tag,
                     op,
+                    &fn_name,
                     opts,
                     global_params,
                 )?;
@@ -1405,12 +1482,14 @@ fn add_fn_to_tag(
 }
 
 /// Generate example code for afunction.
+#[allow(clippy::too_many_arguments)]
 fn generate_example_code_fn(
     type_space: &mut crate::types::TypeSpace,
     name: &str,
     method: &http::Method,
     tag: &str,
     op: &openapiv3::Operation,
+    fn_name: &str,
     opts: &crate::Opts,
     global_params: &[openapiv3::ReferenceOr<openapiv3::Parameter>],
 ) -> Result<String> {
@@ -1418,8 +1497,6 @@ fn generate_example_code_fn(
     let docs = generate_docs(type_space, name, method, op, global_params)?;
     let docs = docs.replace('\n', "\n/// ");
 
-    // Get the function name.
-    let fn_name = op.get_fn_name()?;
     let fn_name_ident = format_ident!("{}", fn_name);
     let example_fn_name_ident = format_ident!("example_{}_{}", tag, fn_name);
 
