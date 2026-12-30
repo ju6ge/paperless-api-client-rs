@@ -603,6 +603,9 @@ fn generate_docs(
 struct RequestOrResponse {
     media_type: String,
     type_name: proc_macro2::TokenStream,
+    // Whether the payload is binary (e.g. a file download) and must be
+    // read as raw bytes instead of text or JSON.
+    binary: bool,
 }
 
 /// Return the response type for the operation.
@@ -622,6 +625,18 @@ fn get_response_type(
             // Iterate over all the media types and return the first response.
             for (media_type, content) in &response.content {
                 if let Some(s) = &content.schema {
+                    // Check if the response is a binary payload, e.g. a file
+                    // download. These declare `type: string, format: binary`
+                    // and resolve to `bytes::Bytes`; they have to be read as
+                    // raw bytes instead of text or JSON.
+                    let binary = match &s.expand(&type_space.spec)?.schema_kind {
+                        openapiv3::SchemaKind::Type(openapiv3::Type::String(st)) => matches!(
+                            st.format,
+                            openapiv3::VariantOrUnknownOrEmpty::Item(openapiv3::StringFormat::Binary)
+                        ),
+                        _ => false,
+                    };
+
                     let t = match s {
                         openapiv3::ReferenceOr::Reference { .. } => {
                             crate::types::get_type_name_from_reference(
@@ -649,6 +664,7 @@ fn get_response_type(
                     return Ok(Some(RequestOrResponse {
                         media_type: media_type.to_string(),
                         type_name: t,
+                        binary,
                     }));
                 }
             }
@@ -761,6 +777,7 @@ fn get_request_body(
                 return Ok(Some(RequestOrResponse {
                     media_type: media_type.to_string(),
                     type_name: t,
+                    binary: false,
                 }));
             }
         }
@@ -814,6 +831,7 @@ fn get_request_body_example(
                 return Ok(Some(RequestOrResponse {
                     media_type: media_type.to_string(),
                     type_name: t,
+                    binary: false,
                 }));
             }
         }
@@ -1378,7 +1396,14 @@ fn get_function_body(
                 }
             }
             _ => {
-                if response.type_name.is_string()? {
+                if response.binary {
+                    quote! {
+                        // Get the bytes for the response.
+                        let bytes = resp.bytes().await?;
+
+                        Ok(bytes)
+                    }
+                } else if response.type_name.is_string()? {
                     quote! {
                         // Get the text for the response.
                         let text = resp.text().await?;
