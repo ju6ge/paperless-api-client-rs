@@ -59,9 +59,36 @@ def strip_blank_null_and_inline($spec):
     )
   );
 
+def collapse_plain_string_one_ofs:
+  # Some specs (e.g. paperless-ngx >= 3.6) represent blank-allowed string fields as
+  # `oneOf: [ <string schema>, { type: "string", maxLength: 0 } ]`. The maxLength-0
+  # variant is redundant (any string type already admits ""), and a oneOf made only
+  # of plain strings is not a real sum type -- the generator would emit duplicate
+  # variants for it. Collapse such oneOfs into their first member, keeping the
+  # property's own metadata (title, description, nullable, ...).
+  .components.schemas |= with_entries(
+    .value |= (
+      if (.properties? and (.properties | type) == "object") then
+        .properties |= with_entries(
+          .value |= (
+            if (.oneOf? and (.oneOf | type) == "array")
+               and (.oneOf | length) >= 2
+               and (.oneOf | all(.type? == "string" and (.enum? | not)))
+            then
+              del(.oneOf) + .oneOf[0]
+            else
+              .
+            end
+          )
+        )
+      else . end
+    )
+  );
+
 # Main pipeline: add blank strings to the relevant enums, then update properties.
 blank_enum_targets as $targets
 | add_blank_to_enums($targets)
 | . as $specWithEnums
 | strip_blank_null_and_inline($specWithEnums)
+| collapse_plain_string_one_ofs
 
