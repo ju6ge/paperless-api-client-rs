@@ -26,7 +26,7 @@ impl ProcessedMail {
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/processed_mail/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = ordering {
             query_params.push(("ordering", p));
@@ -159,7 +159,7 @@ impl ProcessedMail {
                 "api/processed_mail/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -179,13 +179,13 @@ impl ProcessedMail {
         }
     }
 
-    #[doc = "Perform a `POST` request to `/api/processed_mail/bulk_delete/`.\n\n```rust,no_run\nasync fn example_processed_mail_bulk_delete_create() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::ProcessedMail = client\n        .processed_mail()\n        .bulk_delete_create(&paperless_api_client::types::ProcessedMailRequest {\n            owner: Some(4 as i64),\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `POST` request to `/api/processed_mail/bulk_delete/`.\n\nDelete multiple processed mail records by ID.\n\n```rust,no_run\nasync fn example_processed_mail_bulk_delete() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::BulkDeleteMailResponse = client\n        .processed_mail()\n        .bulk_delete(&paperless_api_client::types::BulkDeleteMailRequestRequest {\n            mail_ids: vec![4 as i64],\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
-    pub async fn bulk_delete_create<'a>(
+    pub async fn bulk_delete<'a>(
         &'a self,
-        body: &crate::types::ProcessedMailRequest,
-    ) -> Result<crate::types::ProcessedMail, crate::types::error::Error> {
+        body: &crate::types::BulkDeleteMailRequestRequest,
+    ) -> Result<crate::types::BulkDeleteMailResponse, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::POST,
             format!(
@@ -193,7 +193,7 @@ impl ProcessedMail {
                 self.client.base_url, "api/processed_mail/bulk_delete/"
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();

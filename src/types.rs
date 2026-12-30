@@ -480,6 +480,68 @@ pub mod error {
     }
 }
 
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct Aisuggestions {
+    #[serde(default)]
+    pub title: Option<String>,
+    pub correspondents: Vec<i64>,
+    pub suggested_correspondents: Vec<String>,
+    pub tags: Vec<i64>,
+    pub suggested_tags: Vec<String>,
+    pub document_types: Vec<i64>,
+    pub suggested_document_types: Vec<String>,
+    pub storage_paths: Vec<i64>,
+    pub suggested_storage_paths: Vec<String>,
+    pub dates: Vec<String>,
+}
+
+impl std::fmt::Display for Aisuggestions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for Aisuggestions {
+    const LENGTH: usize = 10;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.title).into(),
+            format!("{:?}", self.correspondents).into(),
+            format!("{:?}", self.suggested_correspondents).into(),
+            format!("{:?}", self.tags).into(),
+            format!("{:?}", self.suggested_tags).into(),
+            format!("{:?}", self.document_types).into(),
+            format!("{:?}", self.suggested_document_types).into(),
+            format!("{:?}", self.storage_paths).into(),
+            format!("{:?}", self.suggested_storage_paths).into(),
+            format!("{:?}", self.dates).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "title".into(),
+            "correspondents".into(),
+            "suggested_correspondents".into(),
+            "tags".into(),
+            "suggested_tags".into(),
+            "document_types".into(),
+            "suggested_document_types".into(),
+            "storage_paths".into(),
+            "suggested_storage_paths".into(),
+            "dates".into(),
+        ]
+    }
+}
+
 #[doc = "* `1` - IMAP\n* `2` - Gmail OAuth\n* `3` - Outlook OAuth"]
 #[derive(
     serde_repr :: Serialize_repr,
@@ -530,6 +592,46 @@ impl tabled::Tabled for AcknowledgeTasks {
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["result".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct AcknowledgeTasksViewRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tasks: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+}
+
+impl std::fmt::Display for AcknowledgeTasksViewRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for AcknowledgeTasksViewRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(tasks) = &self.tasks {
+                format!("{tasks:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["tasks".into(), "all".into()]
     }
 }
 
@@ -615,18 +717,18 @@ pub enum OutputType {
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
 pub enum Mode {
-    #[serde(rename = "skip")]
-    #[display("skip")]
-    Skip,
-    #[serde(rename = "redo")]
-    #[display("redo")]
-    Redo,
+    #[serde(rename = "auto")]
+    #[display("auto")]
+    Auto,
     #[serde(rename = "force")]
     #[display("force")]
     Force,
-    #[serde(rename = "skip_noarchive")]
-    #[display("skip_noarchive")]
-    SkipNoarchive,
+    #[serde(rename = "redo")]
+    #[display("redo")]
+    Redo,
+    #[serde(rename = "off")]
+    #[display("off")]
+    Off,
     #[serde(rename = "")]
     #[display("")]
     Empty,
@@ -645,16 +747,16 @@ pub enum Mode {
 )]
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum SkipArchiveFile {
-    #[serde(rename = "never")]
-    #[display("never")]
-    Never,
-    #[serde(rename = "with_text")]
-    #[display("with_text")]
-    WithText,
+pub enum ArchiveFileGeneration {
+    #[serde(rename = "auto")]
+    #[display("auto")]
+    Auto,
     #[serde(rename = "always")]
     #[display("always")]
     Always,
+    #[serde(rename = "never")]
+    #[display("never")]
+    Never,
     #[serde(rename = "")]
     #[display("")]
     Empty,
@@ -717,15 +819,122 @@ pub enum ColorConversionStrategy {
 }
 
 #[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum RemoteOcrEngine {
+    #[serde(rename = "azureai")]
+    #[display("azureai")]
+    Azureai,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum RemoteOcrMode {
+    #[serde(rename = "always")]
+    #[display("always")]
+    Always,
+    #[serde(rename = "workflow_only")]
+    #[display("workflow_only")]
+    WorkflowOnly,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum LlmEmbeddingBackend {
+    #[serde(rename = "openai-like")]
+    #[display("openai-like")]
+    OpenaiLike,
+    #[serde(rename = "huggingface")]
+    #[display("huggingface")]
+    Huggingface,
+    #[serde(rename = "ollama")]
+    #[display("ollama")]
+    Ollama,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum LlmBackend {
+    #[serde(rename = "openai-like")]
+    #[display("openai-like")]
+    OpenaiLike,
+    #[serde(rename = "ollama")]
+    #[display("ollama")]
+    Ollama,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
 pub struct ApplicationConfiguration {
     pub id: i64,
+    pub externally_configured_variables: Vec<String>,
     #[serde(default)]
     pub user_args: Option<serde_json::Value>,
     #[serde(default)]
     pub barcode_tag_mapping: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_api_key: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_type: Option<OutputType>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -735,7 +944,7 @@ pub struct ApplicationConfiguration {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<Mode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skip_archive_file: Option<SkipArchiveFile>,
+    pub archive_file_generation: Option<ArchiveFileGeneration>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image_dpi: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -774,6 +983,38 @@ pub struct ApplicationConfiguration {
     pub barcode_max_pages: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barcode_enable_tag: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_tag_split: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_store_values: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_engine: Option<RemoteOcrEngine>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_mode: Option<RemoteOcrMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_backend: Option<LlmEmbeddingBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_chunk_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_context_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_backend: Option<LlmBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_output_language: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_request_timeout: Option<i64>,
 }
 
 impl std::fmt::Display for ApplicationConfiguration {
@@ -788,12 +1029,28 @@ impl std::fmt::Display for ApplicationConfiguration {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for ApplicationConfiguration {
-    const LENGTH: usize = 27;
+    const LENGTH: usize = 47;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.id).into(),
+            format!("{:?}", self.externally_configured_variables).into(),
             format!("{:?}", self.user_args).into(),
             format!("{:?}", self.barcode_tag_mapping).into(),
+            if let Some(llm_embedding_api_key) = &self.llm_embedding_api_key {
+                format!("{llm_embedding_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_api_key) = &self.llm_api_key {
+                format!("{llm_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_api_key) = &self.remote_ocr_api_key {
+                format!("{remote_ocr_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(output_type) = &self.output_type {
                 format!("{output_type:?}").into()
             } else {
@@ -814,8 +1071,8 @@ impl tabled::Tabled for ApplicationConfiguration {
             } else {
                 String::new().into()
             },
-            if let Some(skip_archive_file) = &self.skip_archive_file {
-                format!("{skip_archive_file:?}").into()
+            if let Some(archive_file_generation) = &self.archive_file_generation {
+                format!("{archive_file_generation:?}").into()
             } else {
                 String::new().into()
             },
@@ -914,19 +1171,103 @@ impl tabled::Tabled for ApplicationConfiguration {
             } else {
                 String::new().into()
             },
+            if let Some(barcode_tag_split) = &self.barcode_tag_split {
+                format!("{barcode_tag_split:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(barcode_store_values) = &self.barcode_store_values {
+                format!("{barcode_store_values:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_engine) = &self.remote_ocr_engine {
+                format!("{remote_ocr_engine:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_endpoint) = &self.remote_ocr_endpoint {
+                format!("{remote_ocr_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_mode) = &self.remote_ocr_mode {
+                format!("{remote_ocr_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_enabled) = &self.ai_enabled {
+                format!("{ai_enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_backend) = &self.llm_embedding_backend {
+                format!("{llm_embedding_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_model) = &self.llm_embedding_model {
+                format!("{llm_embedding_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_endpoint) = &self.llm_embedding_endpoint {
+                format!("{llm_embedding_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_chunk_size) = &self.llm_embedding_chunk_size {
+                format!("{llm_embedding_chunk_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_context_size) = &self.llm_context_size {
+                format!("{llm_context_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_backend) = &self.llm_backend {
+                format!("{llm_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_model) = &self.llm_model {
+                format!("{llm_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_endpoint) = &self.llm_endpoint {
+                format!("{llm_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_output_language) = &self.llm_output_language {
+                format!("{llm_output_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_request_timeout) = &self.llm_request_timeout {
+                format!("{llm_request_timeout:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             "id".into(),
+            "externally_configured_variables".into(),
             "user_args".into(),
             "barcode_tag_mapping".into(),
+            "llm_embedding_api_key".into(),
+            "llm_api_key".into(),
+            "remote_ocr_api_key".into(),
             "output_type".into(),
             "pages".into(),
             "language".into(),
             "mode".into(),
-            "skip_archive_file".into(),
+            "archive_file_generation".into(),
             "image_dpi".into(),
             "unpaper_clean".into(),
             "deskew".into(),
@@ -946,6 +1287,22 @@ impl tabled::Tabled for ApplicationConfiguration {
             "barcode_dpi".into(),
             "barcode_max_pages".into(),
             "barcode_enable_tag".into(),
+            "barcode_tag_split".into(),
+            "barcode_store_values".into(),
+            "remote_ocr_engine".into(),
+            "remote_ocr_endpoint".into(),
+            "remote_ocr_mode".into(),
+            "ai_enabled".into(),
+            "llm_embedding_backend".into(),
+            "llm_embedding_model".into(),
+            "llm_embedding_endpoint".into(),
+            "llm_embedding_chunk_size".into(),
+            "llm_context_size".into(),
+            "llm_backend".into(),
+            "llm_model".into(),
+            "llm_endpoint".into(),
+            "llm_output_language".into(),
+            "llm_request_timeout".into(),
         ]
     }
 }
@@ -960,6 +1317,12 @@ pub struct ApplicationConfigurationRequest {
     #[serde(default)]
     pub barcode_tag_mapping: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_type: Option<OutputType>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pages: Option<i64>,
@@ -968,7 +1331,7 @@ pub struct ApplicationConfigurationRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<Mode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skip_archive_file: Option<SkipArchiveFile>,
+    pub archive_file_generation: Option<ArchiveFileGeneration>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image_dpi: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1007,6 +1370,38 @@ pub struct ApplicationConfigurationRequest {
     pub barcode_max_pages: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barcode_enable_tag: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_tag_split: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_store_values: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_engine: Option<RemoteOcrEngine>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_mode: Option<RemoteOcrMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_backend: Option<LlmEmbeddingBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_chunk_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_context_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_backend: Option<LlmBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_output_language: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_request_timeout: Option<i64>,
 }
 
 impl std::fmt::Display for ApplicationConfigurationRequest {
@@ -1021,11 +1416,26 @@ impl std::fmt::Display for ApplicationConfigurationRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for ApplicationConfigurationRequest {
-    const LENGTH: usize = 26;
+    const LENGTH: usize = 45;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.user_args).into(),
             format!("{:?}", self.barcode_tag_mapping).into(),
+            if let Some(llm_embedding_api_key) = &self.llm_embedding_api_key {
+                format!("{llm_embedding_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_api_key) = &self.llm_api_key {
+                format!("{llm_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_api_key) = &self.remote_ocr_api_key {
+                format!("{remote_ocr_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(output_type) = &self.output_type {
                 format!("{output_type:?}").into()
             } else {
@@ -1046,8 +1456,8 @@ impl tabled::Tabled for ApplicationConfigurationRequest {
             } else {
                 String::new().into()
             },
-            if let Some(skip_archive_file) = &self.skip_archive_file {
-                format!("{skip_archive_file:?}").into()
+            if let Some(archive_file_generation) = &self.archive_file_generation {
+                format!("{archive_file_generation:?}").into()
             } else {
                 String::new().into()
             },
@@ -1146,6 +1556,86 @@ impl tabled::Tabled for ApplicationConfigurationRequest {
             } else {
                 String::new().into()
             },
+            if let Some(barcode_tag_split) = &self.barcode_tag_split {
+                format!("{barcode_tag_split:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(barcode_store_values) = &self.barcode_store_values {
+                format!("{barcode_store_values:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_engine) = &self.remote_ocr_engine {
+                format!("{remote_ocr_engine:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_endpoint) = &self.remote_ocr_endpoint {
+                format!("{remote_ocr_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_mode) = &self.remote_ocr_mode {
+                format!("{remote_ocr_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_enabled) = &self.ai_enabled {
+                format!("{ai_enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_backend) = &self.llm_embedding_backend {
+                format!("{llm_embedding_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_model) = &self.llm_embedding_model {
+                format!("{llm_embedding_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_endpoint) = &self.llm_embedding_endpoint {
+                format!("{llm_embedding_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_chunk_size) = &self.llm_embedding_chunk_size {
+                format!("{llm_embedding_chunk_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_context_size) = &self.llm_context_size {
+                format!("{llm_context_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_backend) = &self.llm_backend {
+                format!("{llm_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_model) = &self.llm_model {
+                format!("{llm_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_endpoint) = &self.llm_endpoint {
+                format!("{llm_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_output_language) = &self.llm_output_language {
+                format!("{llm_output_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_request_timeout) = &self.llm_request_timeout {
+                format!("{llm_request_timeout:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -1153,11 +1643,14 @@ impl tabled::Tabled for ApplicationConfigurationRequest {
         vec![
             "user_args".into(),
             "barcode_tag_mapping".into(),
+            "llm_embedding_api_key".into(),
+            "llm_api_key".into(),
+            "remote_ocr_api_key".into(),
             "output_type".into(),
             "pages".into(),
             "language".into(),
             "mode".into(),
-            "skip_archive_file".into(),
+            "archive_file_generation".into(),
             "image_dpi".into(),
             "unpaper_clean".into(),
             "deskew".into(),
@@ -1177,6 +1670,94 @@ impl tabled::Tabled for ApplicationConfigurationRequest {
             "barcode_dpi".into(),
             "barcode_max_pages".into(),
             "barcode_enable_tag".into(),
+            "barcode_tag_split".into(),
+            "barcode_store_values".into(),
+            "remote_ocr_engine".into(),
+            "remote_ocr_endpoint".into(),
+            "remote_ocr_mode".into(),
+            "ai_enabled".into(),
+            "llm_embedding_backend".into(),
+            "llm_embedding_model".into(),
+            "llm_embedding_endpoint".into(),
+            "llm_embedding_chunk_size".into(),
+            "llm_context_size".into(),
+            "llm_backend".into(),
+            "llm_model".into(),
+            "llm_endpoint".into(),
+            "llm_output_language".into(),
+            "llm_request_timeout".into(),
+        ]
+    }
+}
+
+#[doc = "* `auto` - auto\n* `always` - always\n* `never` - never"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ArchiveFileGenerationEnum {
+    #[serde(rename = "auto")]
+    #[display("auto")]
+    Auto,
+    #[serde(rename = "always")]
+    #[display("always")]
+    Always,
+    #[serde(rename = "never")]
+    #[display("never")]
+    Never,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ArchiveMetadataEntry {
+    pub namespace: String,
+    pub prefix: String,
+    pub key: String,
+    pub value: String,
+}
+
+impl std::fmt::Display for ArchiveMetadataEntry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ArchiveMetadataEntry {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.namespace.clone().into(),
+            self.prefix.clone().into(),
+            self.key.clone().into(),
+            self.value.clone().into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "namespace".into(),
+            "prefix".into(),
+            "key".into(),
+            "value".into(),
         ]
     }
 }
@@ -1248,6 +1829,100 @@ pub enum AttachmentTypeEnum {
     OnlyProcessAttachments = 1,
     #[doc = "Process all files, including 'inline' attachments."]
     ProcessAllFilesIncludingInlineAttachments = 2,
+}
+
+#[doc = "* `Codabar` - Codabar\n* `Code39` - Code 39\n* `Code39Std` - Code 39 Standard\n* `Code39Ext` - Code 39 Extended\n* `Code32` - Code 32\n* `PZN` - Pharmazentralnummer\n* `Code93` - Code 93\n* `Code128` - Code 128\n* `ITF` - ITF\n* `ITF14` - ITF-14\n* `DataBar` - DataBar\n* `DataBarOmni` - DataBar Omni\n* `DataBarStk` - DataBar Stacked\n* `DataBarStkOmni` - DataBar Stacked Omni\n* `DataBarLtd` - DataBar Limited\n* `DataBarExp` - DataBar Expanded\n* `DataBarExpStk` - DataBar Expanded Stacked\n* `EANUPC` - EAN/UPC\n* `EAN13` - EAN-13\n* `EAN8` - EAN-8\n* `EAN5` - EAN-5\n* `EAN2` - EAN-2\n* `ISBN` - ISBN\n* `UPCA` - UPC-A\n* `UPCE` - UPC-E\n* `Telepen` - Telepen\n* `TelepenAlpha` - Telepen Alpha\n* `TelepenNumeric` - Telepen Numeric\n* `OtherBarcode` - Other barcode\n* `DXFilmEdge` - DX Film Edge\n* `PDF417` - PDF417\n* `CompactPDF417` - Compact PDF417\n* `MicroPDF417` - MicroPDF417\n* `Aztec` - Aztec\n* `AztecCode` - Aztec Code\n* `AztecRune` - Aztec Rune\n* `QRCode` - QR Code\n* `QRCodeModel1` - QR Code Model 1\n* `QRCodeModel2` - QR Code Model 2\n* `MicroQRCode` - Micro QR Code\n* `RMQRCode` - rMQR Code\n* `DataMatrix` - Data Matrix\n* `MaxiCode` - MaxiCode"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum BarcodeFormatEnum {
+    Codabar,
+    Code39,
+    Code39Std,
+    Code39Ext,
+    Code32,
+    #[serde(rename = "PZN")]
+    #[display("PZN")]
+    Pzn,
+    Code93,
+    Code128,
+    #[serde(rename = "ITF")]
+    #[display("ITF")]
+    Itf,
+    #[serde(rename = "ITF14")]
+    #[display("ITF14")]
+    Itf14,
+    DataBar,
+    DataBarOmni,
+    DataBarStk,
+    DataBarStkOmni,
+    DataBarLtd,
+    DataBarExp,
+    DataBarExpStk,
+    #[serde(rename = "EANUPC")]
+    #[display("EANUPC")]
+    Eanupc,
+    #[serde(rename = "EAN13")]
+    #[display("EAN13")]
+    Ean13,
+    #[serde(rename = "EAN8")]
+    #[display("EAN8")]
+    Ean8,
+    #[serde(rename = "EAN5")]
+    #[display("EAN5")]
+    Ean5,
+    #[serde(rename = "EAN2")]
+    #[display("EAN2")]
+    Ean2,
+    #[serde(rename = "ISBN")]
+    #[display("ISBN")]
+    Isbn,
+    #[serde(rename = "UPCA")]
+    #[display("UPCA")]
+    Upca,
+    #[serde(rename = "UPCE")]
+    #[display("UPCE")]
+    Upce,
+    Telepen,
+    TelepenAlpha,
+    TelepenNumeric,
+    OtherBarcode,
+    #[serde(rename = "DXFilmEdge")]
+    #[display("DXFilmEdge")]
+    DxfilmEdge,
+    #[serde(rename = "PDF417")]
+    #[display("PDF417")]
+    Pdf417,
+    CompactPDF417,
+    MicroPDF417,
+    Aztec,
+    AztecCode,
+    AztecRune,
+    #[serde(rename = "QRCode")]
+    #[display("QRCode")]
+    Qrcode,
+    #[serde(rename = "QRCodeModel1")]
+    #[display("QRCodeModel1")]
+    QrcodeModel1,
+    #[serde(rename = "QRCodeModel2")]
+    #[display("QRCodeModel2")]
+    QrcodeModel2,
+    MicroQRCode,
+    #[serde(rename = "RMQRCode")]
+    #[display("RMQRCode")]
+    Rmqrcode,
+    DataMatrix,
+    MaxiCode,
 }
 
 #[derive(
@@ -1355,16 +2030,11 @@ impl tabled::Tabled for BasicUserRequest {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
-pub struct BulkDownload {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub content: Option<ContentEnum>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub compression: Option<CompressionEnum>,
-    #[serde(default)]
-    pub follow_formatting: bool,
+pub struct BulkDeleteMailRequestRequest {
+    pub mail_ids: Vec<i64>,
 }
 
-impl std::fmt::Display for BulkDownload {
+impl std::fmt::Display for BulkDeleteMailRequestRequest {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
         write!(
             f,
@@ -1375,30 +2045,48 @@ impl std::fmt::Display for BulkDownload {
 }
 
 #[cfg(feature = "tabled")]
-impl tabled::Tabled for BulkDownload {
-    const LENGTH: usize = 3;
+impl tabled::Tabled for BulkDeleteMailRequestRequest {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![format!("{:?}", self.mail_ids).into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["mail_ids".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct BulkDeleteMailResponse {
+    pub result: String,
+    pub deleted_mail_ids: Vec<i64>,
+}
+
+impl std::fmt::Display for BulkDeleteMailResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for BulkDeleteMailResponse {
+    const LENGTH: usize = 2;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            if let Some(content) = &self.content {
-                format!("{content:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(compression) = &self.compression {
-                format!("{compression:?}").into()
-            } else {
-                String::new().into()
-            },
-            format!("{:?}", self.follow_formatting).into(),
+            self.result.clone().into(),
+            format!("{:?}", self.deleted_mail_ids).into(),
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec![
-            "content".into(),
-            "compression".into(),
-            "follow_formatting".into(),
-        ]
+        vec!["result".into(), "deleted_mail_ids".into()]
     }
 }
 
@@ -1407,7 +2095,14 @@ impl tabled::Tabled for BulkDownload {
 )]
 #[allow(non_snake_case)]
 pub struct BulkDownloadRequest {
-    pub documents: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content: Option<ContentEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1428,10 +2123,25 @@ impl std::fmt::Display for BulkDownloadRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for BulkDownloadRequest {
-    const LENGTH: usize = 4;
+    const LENGTH: usize = 7;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            format!("{:?}", self.documents).into(),
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(content) = &self.content {
                 format!("{content:?}").into()
             } else {
@@ -1449,6 +2159,9 @@ impl tabled::Tabled for BulkDownloadRequest {
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
             "content".into(),
             "compression".into(),
             "follow_formatting".into(),
@@ -1462,6 +2175,7 @@ impl tabled::Tabled for BulkDownloadRequest {
 #[allow(non_snake_case)]
 pub struct BulkEditDocumentsResult {
     pub result: String,
+    pub task_id: String,
 }
 
 impl std::fmt::Display for BulkEditDocumentsResult {
@@ -1476,13 +2190,13 @@ impl std::fmt::Display for BulkEditDocumentsResult {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for BulkEditDocumentsResult {
-    const LENGTH: usize = 1;
+    const LENGTH: usize = 2;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![self.result.clone().into()]
+        vec![self.result.clone().into(), self.task_id.clone().into()]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["result".into()]
+        vec!["result".into(), "task_id".into()]
     }
 }
 
@@ -1491,13 +2205,18 @@ impl tabled::Tabled for BulkEditDocumentsResult {
 )]
 #[allow(non_snake_case)]
 pub struct BulkEditObjectsRequest {
-    pub objects: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub objects: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
     pub object_type: ObjectTypeEnum,
     pub operation: OperationEnum,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub permissions: Option<std::collections::HashMap<String, serde_json::Value>>,
+    pub permissions: Option<SetPermissionsRequest>,
     #[serde(default)]
     pub merge: bool,
 }
@@ -1514,10 +2233,20 @@ impl std::fmt::Display for BulkEditObjectsRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for BulkEditObjectsRequest {
-    const LENGTH: usize = 6;
+    const LENGTH: usize = 8;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            format!("{:?}", self.objects).into(),
+            if let Some(objects) = &self.objects {
+                format!("{objects:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
             format!("{:?}", self.object_type).into(),
             format!("{:?}", self.operation).into(),
             if let Some(owner) = &self.owner {
@@ -1537,6 +2266,8 @@ impl tabled::Tabled for BulkEditObjectsRequest {
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             "objects".into(),
+            "all".into(),
+            "filters".into(),
             "object_type".into(),
             "operation".into(),
             "owner".into(),
@@ -1551,10 +2282,19 @@ impl tabled::Tabled for BulkEditObjectsRequest {
 )]
 #[allow(non_snake_case)]
 pub struct BulkEditRequest {
-    pub documents: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
     pub method: MethodEnum,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parameters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default)]
+    pub from_webui: bool,
 }
 
 impl std::fmt::Display for BulkEditRequest {
@@ -1569,21 +2309,45 @@ impl std::fmt::Display for BulkEditRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for BulkEditRequest {
-    const LENGTH: usize = 3;
+    const LENGTH: usize = 7;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            format!("{:?}", self.documents).into(),
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
             format!("{:?}", self.method).into(),
             if let Some(parameters) = &self.parameters {
                 format!("{parameters:?}").into()
             } else {
                 String::new().into()
             },
+            format!("{:?}", self.from_webui).into(),
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["documents".into(), "method".into(), "parameters".into()]
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
+            "method".into(),
+            "parameters".into(),
+            "from_webui".into(),
+        ]
     }
 }
 
@@ -1614,6 +2378,84 @@ impl tabled::Tabled for BulkEditResult {
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["result".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ChatStreaming {
+    pub q: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub document_id: Option<i64>,
+}
+
+impl std::fmt::Display for ChatStreaming {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ChatStreaming {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.q.clone().into(),
+            if let Some(document_id) = &self.document_id {
+                format!("{document_id:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["q".into(), "document_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ChatStreamingRequest {
+    pub q: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub document_id: Option<i64>,
+}
+
+impl std::fmt::Display for ChatStreamingRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ChatStreamingRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.q.clone().into(),
+            if let Some(document_id) = &self.document_id {
+                format!("{document_id:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["q".into(), "document_id".into()]
     }
 }
 
@@ -2024,50 +2866,6 @@ impl tabled::Tabled for CorrespondentCounts {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
-pub struct SetPermissions {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub view: Option<View>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub change: Option<Change>,
-}
-
-impl std::fmt::Display for SetPermissions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
-        write!(
-            f,
-            "{}",
-            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
-        )
-    }
-}
-
-#[cfg(feature = "tabled")]
-impl tabled::Tabled for SetPermissions {
-    const LENGTH: usize = 2;
-    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![
-            if let Some(view) = &self.view {
-                format!("{view:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(change) = &self.change {
-                format!("{change:?}").into()
-            } else {
-                String::new().into()
-            },
-        ]
-    }
-
-    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["view".into(), "change".into()]
-    }
-}
-
-#[derive(
-    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
-)]
-#[allow(non_snake_case)]
 pub struct CorrespondentRequest {
     pub name: String,
     #[serde(rename = "match", default, skip_serializing_if = "Option::is_none")]
@@ -2079,7 +2877,7 @@ pub struct CorrespondentRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for CorrespondentRequest {
@@ -2438,6 +3236,100 @@ impl tabled::Tabled for Database {
     }
 }
 
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DeleteDocumentsRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for DeleteDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DeleteDocumentsRequest {
+    const LENGTH: usize = 5;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DeleteDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for DeleteDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DeleteDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
 #[doc = "* `table` - Table\n* `smallCards` - Small Cards\n* `largeCards` - Large Cards"]
 #[derive(
     serde :: Serialize,
@@ -2537,7 +3429,7 @@ pub struct Document {
     pub created_date: Option<chrono::NaiveDate>,
     pub modified: chrono::DateTime<chrono::Utc>,
     pub added: chrono::DateTime<chrono::Utc>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
     pub deleted_at: Option<chrono::DateTime<chrono::Utc>>,
     #[doc = "The position of this document in your physical document archive."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2546,6 +3438,7 @@ pub struct Document {
     pub original_file_name: Option<String>,
     #[serde(default)]
     pub archived_file_name: Option<String>,
+    pub duplicate_documents: Vec<DuplicateDocumentSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2560,6 +3453,8 @@ pub struct Document {
     #[serde(default)]
     pub page_count: Option<i64>,
     pub mime_type: String,
+    pub root_document: i64,
+    pub versions: Vec<DocumentVersionInfo>,
 }
 
 impl std::fmt::Display for Document {
@@ -2574,7 +3469,7 @@ impl std::fmt::Display for Document {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for Document {
-    const LENGTH: usize = 23;
+    const LENGTH: usize = 26;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.id).into(),
@@ -2604,11 +3499,7 @@ impl tabled::Tabled for Document {
             },
             format!("{:?}", self.modified).into(),
             format!("{:?}", self.added).into(),
-            if let Some(deleted_at) = &self.deleted_at {
-                format!("{deleted_at:?}").into()
-            } else {
-                String::new().into()
-            },
+            format!("{:?}", self.deleted_at).into(),
             if let Some(archive_serial_number) = &self.archive_serial_number {
                 format!("{archive_serial_number:?}").into()
             } else {
@@ -2616,6 +3507,7 @@ impl tabled::Tabled for Document {
             },
             format!("{:?}", self.original_file_name).into(),
             format!("{:?}", self.archived_file_name).into(),
+            format!("{:?}", self.duplicate_documents).into(),
             if let Some(owner) = &self.owner {
                 format!("{owner:?}").into()
             } else {
@@ -2636,6 +3528,8 @@ impl tabled::Tabled for Document {
             },
             format!("{:?}", self.page_count).into(),
             self.mime_type.clone().into(),
+            format!("{:?}", self.root_document).into(),
+            format!("{:?}", self.versions).into(),
         ]
     }
 
@@ -2656,6 +3550,7 @@ impl tabled::Tabled for Document {
             "archive_serial_number".into(),
             "original_file_name".into(),
             "archived_file_name".into(),
+            "duplicate_documents".into(),
             "owner".into(),
             "permissions".into(),
             "user_can_change".into(),
@@ -2664,6 +3559,8 @@ impl tabled::Tabled for Document {
             "custom_fields".into(),
             "page_count".into(),
             "mime_type".into(),
+            "root_document".into(),
+            "versions".into(),
         ]
     }
 }
@@ -2672,11 +3569,15 @@ impl tabled::Tabled for Document {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
-pub struct DocumentListRequest {
-    pub documents: Vec<i64>,
+pub struct DocumentBarcode {
+    #[doc = "Page of the original file, starting at 1"]
+    pub page: i64,
+    pub value: String,
+    #[doc = "* `Codabar` - Codabar\n* `Code39` - Code 39\n* `Code39Std` - Code 39 Standard\n* `Code39Ext` - Code 39 Extended\n* `Code32` - Code 32\n* `PZN` - Pharmazentralnummer\n* `Code93` - Code 93\n* `Code128` - Code 128\n* `ITF` - ITF\n* `ITF14` - ITF-14\n* `DataBar` - DataBar\n* `DataBarOmni` - DataBar Omni\n* `DataBarStk` - DataBar Stacked\n* `DataBarStkOmni` - DataBar Stacked Omni\n* `DataBarLtd` - DataBar Limited\n* `DataBarExp` - DataBar Expanded\n* `DataBarExpStk` - DataBar Expanded Stacked\n* `EANUPC` - EAN/UPC\n* `EAN13` - EAN-13\n* `EAN8` - EAN-8\n* `EAN5` - EAN-5\n* `EAN2` - EAN-2\n* `ISBN` - ISBN\n* `UPCA` - UPC-A\n* `UPCE` - UPC-E\n* `Telepen` - Telepen\n* `TelepenAlpha` - Telepen Alpha\n* `TelepenNumeric` - Telepen Numeric\n* `OtherBarcode` - Other barcode\n* `DXFilmEdge` - DX Film Edge\n* `PDF417` - PDF417\n* `CompactPDF417` - Compact PDF417\n* `MicroPDF417` - MicroPDF417\n* `Aztec` - Aztec\n* `AztecCode` - Aztec Code\n* `AztecRune` - Aztec Rune\n* `QRCode` - QR Code\n* `QRCodeModel1` - QR Code Model 1\n* `QRCodeModel2` - QR Code Model 2\n* `MicroQRCode` - Micro QR Code\n* `RMQRCode` - rMQR Code\n* `DataMatrix` - Data Matrix\n* `MaxiCode` - MaxiCode"]
+    pub format: BarcodeFormatEnum,
 }
 
-impl std::fmt::Display for DocumentListRequest {
+impl std::fmt::Display for DocumentBarcode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
         write!(
             f,
@@ -2687,14 +3588,18 @@ impl std::fmt::Display for DocumentListRequest {
 }
 
 #[cfg(feature = "tabled")]
-impl tabled::Tabled for DocumentListRequest {
-    const LENGTH: usize = 1;
+impl tabled::Tabled for DocumentBarcode {
+    const LENGTH: usize = 3;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![format!("{:?}", self.documents).into()]
+        vec![
+            format!("{:?}", self.page).into(),
+            self.value.clone().into(),
+            format!("{:?}", self.format).into(),
+        ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["documents".into()]
+        vec!["page".into(), "value".into(), "format".into()]
     }
 }
 
@@ -2721,15 +3626,13 @@ pub struct DocumentRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[deprecated]
     pub created_date: Option<chrono::NaiveDate>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub deleted_at: Option<chrono::DateTime<chrono::Utc>>,
     #[doc = "The position of this document in your physical document archive."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub archive_serial_number: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_fields: Option<Vec<CustomFieldInstanceRequest>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2748,7 +3651,7 @@ impl std::fmt::Display for DocumentRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for DocumentRequest {
-    const LENGTH: usize = 14;
+    const LENGTH: usize = 13;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.correspondent).into(),
@@ -2772,11 +3675,6 @@ impl tabled::Tabled for DocumentRequest {
             },
             if let Some(created_date) = &self.created_date {
                 format!("{created_date:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(deleted_at) = &self.deleted_at {
-                format!("{deleted_at:?}").into()
             } else {
                 String::new().into()
             },
@@ -2818,12 +3716,100 @@ impl tabled::Tabled for DocumentRequest {
             "tags".into(),
             "created".into(),
             "created_date".into(),
-            "deleted_at".into(),
             "archive_serial_number".into(),
             "owner".into(),
             "set_permissions".into(),
             "custom_fields".into(),
             "remove_inbox_tags".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DocumentRootResponse {
+    pub root_id: i64,
+}
+
+impl std::fmt::Display for DocumentRootResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DocumentRootResponse {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![format!("{:?}", self.root_id).into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["root_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DocumentSelectionRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
+}
+
+impl std::fmt::Display for DocumentSelectionRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DocumentSelectionRequest {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
         ]
     }
 }
@@ -3002,7 +3988,7 @@ pub struct DocumentTypeRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for DocumentTypeRequest {
@@ -3058,6 +4044,234 @@ impl tabled::Tabled for DocumentTypeRequest {
             "owner".into(),
             "set_permissions".into(),
         ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DocumentVersionInfo {
+    pub id: i64,
+    pub added: chrono::DateTime<chrono::Utc>,
+    #[serde(default)]
+    pub version_index: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checksum: Option<String>,
+    pub is_root: bool,
+}
+
+impl std::fmt::Display for DocumentVersionInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DocumentVersionInfo {
+    const LENGTH: usize = 6;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            format!("{:?}", self.added).into(),
+            format!("{:?}", self.version_index).into(),
+            if let Some(version_label) = &self.version_label {
+                format!("{version_label:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(checksum) = &self.checksum {
+                format!("{checksum:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.is_root).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "added".into(),
+            "version_index".into(),
+            "version_label".into(),
+            "checksum".into(),
+            "is_root".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DocumentVersionRequest {
+    pub document: bytes::Bytes,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_label: Option<String>,
+}
+
+impl std::fmt::Display for DocumentVersionRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DocumentVersionRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.document).into(),
+            if let Some(version_label) = &self.version_label {
+                format!("{version_label:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["document".into(), "version_label".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DuplicateDocumentSummary {
+    pub id: i64,
+    pub title: String,
+    #[serde(default)]
+    pub deleted_at: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+impl std::fmt::Display for DuplicateDocumentSummary {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DuplicateDocumentSummary {
+    const LENGTH: usize = 3;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            self.title.clone().into(),
+            format!("{:?}", self.deleted_at).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["id".into(), "title".into(), "deleted_at".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct EditPdfDocumentsRequest {
+    pub documents: Vec<i64>,
+    pub operations: Vec<PdfEditOperationRequest>,
+    #[serde(default)]
+    pub delete_original: bool,
+    #[serde(default)]
+    pub update_document: bool,
+    #[serde(default)]
+    pub include_metadata: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_mode: Option<String>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for EditPdfDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for EditPdfDocumentsRequest {
+    const LENGTH: usize = 7;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.documents).into(),
+            format!("{:?}", self.operations).into(),
+            format!("{:?}", self.delete_original).into(),
+            format!("{:?}", self.update_document).into(),
+            format!("{:?}", self.include_metadata).into(),
+            if let Some(source_mode) = &self.source_mode {
+                format!("{source_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "operations".into(),
+            "delete_original".into(),
+            "update_document".into(),
+            "include_metadata".into(),
+            "source_mode".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct EditPdfDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for EditPdfDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for EditPdfDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
     }
 }
 
@@ -3309,6 +4523,194 @@ impl tabled::Tabled for GroupRequest {
     }
 }
 
+#[doc = "* `archive` - Archive\n* `bank` - Bank\n* `basket` - Basket\n* `bell` - Bell\n* `bookmark` - Bookmark\n* `boxes` - Boxes\n* `briefcase` - Briefcase\n* `building` - Building\n* `calculator` - Calculator\n* `calendar` - Calendar\n* `camera` - Camera\n* `card-checklist` - Checklist\n* `cash` - Cash\n* `chat-left-text` - Chat\n* `check-circle` - Check\n* `clipboard` - Clipboard\n* `clock-history` - Clock\n* `credit-card` - Credit card\n* `download` - Download\n* `envelope` - Envelope\n* `exclamation-triangle` - Warning\n* `file-earmark` - File\n* `file-earmark-check` - Checked file\n* `file-earmark-lock` - Locked file\n* `file-earmark-medical` - Medical file\n* `file-earmark-person` - Person file\n* `file-earmark-spreadsheet` - Spreadsheet\n* `file-text` - Text file\n* `files` - Files\n* `folder` - Folder\n* `funnel` - Filter\n* `gear` - Gear\n* `globe2` - Globe\n* `hash` - Hash\n* `heart` - Heart\n* `house` - House\n* `inbox` - Inbox\n* `journals` - Journals\n* `list-task` - Task list\n* `newspaper` - Newspaper\n* `paperclip` - Attachment\n* `people` - People\n* `person` - Person\n* `printer` - Printer\n* `receipt` - Receipt\n* `safe` - Safe\n* `search` - Search\n* `send` - Send\n* `shop` - Shop\n* `stack` - Stack\n* `stars` - Stars\n* `tag` - Tag\n* `tags` - Tags\n* `telephone` - Telephone\n* `truck` - Truck\n* `upc-scan` - Barcode\n* `wallet2` - Wallet"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum IconEnum {
+    #[serde(rename = "archive")]
+    #[display("archive")]
+    Archive,
+    #[serde(rename = "bank")]
+    #[display("bank")]
+    Bank,
+    #[serde(rename = "basket")]
+    #[display("basket")]
+    Basket,
+    #[serde(rename = "bell")]
+    #[display("bell")]
+    Bell,
+    #[serde(rename = "bookmark")]
+    #[display("bookmark")]
+    Bookmark,
+    #[serde(rename = "boxes")]
+    #[display("boxes")]
+    Boxes,
+    #[serde(rename = "briefcase")]
+    #[display("briefcase")]
+    Briefcase,
+    #[serde(rename = "building")]
+    #[display("building")]
+    Building,
+    #[serde(rename = "calculator")]
+    #[display("calculator")]
+    Calculator,
+    #[serde(rename = "calendar")]
+    #[display("calendar")]
+    Calendar,
+    #[serde(rename = "camera")]
+    #[display("camera")]
+    Camera,
+    #[serde(rename = "card-checklist")]
+    #[display("card-checklist")]
+    CardChecklist,
+    #[serde(rename = "cash")]
+    #[display("cash")]
+    Cash,
+    #[serde(rename = "chat-left-text")]
+    #[display("chat-left-text")]
+    ChatLeftText,
+    #[serde(rename = "check-circle")]
+    #[display("check-circle")]
+    CheckCircle,
+    #[serde(rename = "clipboard")]
+    #[display("clipboard")]
+    Clipboard,
+    #[serde(rename = "clock-history")]
+    #[display("clock-history")]
+    ClockHistory,
+    #[serde(rename = "credit-card")]
+    #[display("credit-card")]
+    CreditCard,
+    #[serde(rename = "download")]
+    #[display("download")]
+    Download,
+    #[serde(rename = "envelope")]
+    #[display("envelope")]
+    Envelope,
+    #[serde(rename = "exclamation-triangle")]
+    #[display("exclamation-triangle")]
+    ExclamationTriangle,
+    #[serde(rename = "file-earmark")]
+    #[display("file-earmark")]
+    FileEarmark,
+    #[serde(rename = "file-earmark-check")]
+    #[display("file-earmark-check")]
+    FileEarmarkCheck,
+    #[serde(rename = "file-earmark-lock")]
+    #[display("file-earmark-lock")]
+    FileEarmarkLock,
+    #[serde(rename = "file-earmark-medical")]
+    #[display("file-earmark-medical")]
+    FileEarmarkMedical,
+    #[serde(rename = "file-earmark-person")]
+    #[display("file-earmark-person")]
+    FileEarmarkPerson,
+    #[serde(rename = "file-earmark-spreadsheet")]
+    #[display("file-earmark-spreadsheet")]
+    FileEarmarkSpreadsheet,
+    #[serde(rename = "file-text")]
+    #[display("file-text")]
+    FileText,
+    #[serde(rename = "files")]
+    #[display("files")]
+    Files,
+    #[serde(rename = "folder")]
+    #[display("folder")]
+    Folder,
+    #[serde(rename = "funnel")]
+    #[display("funnel")]
+    Funnel,
+    #[serde(rename = "gear")]
+    #[display("gear")]
+    Gear,
+    #[serde(rename = "globe2")]
+    #[display("globe2")]
+    Globe2,
+    #[serde(rename = "hash")]
+    #[display("hash")]
+    Hash,
+    #[serde(rename = "heart")]
+    #[display("heart")]
+    Heart,
+    #[serde(rename = "house")]
+    #[display("house")]
+    House,
+    #[serde(rename = "inbox")]
+    #[display("inbox")]
+    Inbox,
+    #[serde(rename = "journals")]
+    #[display("journals")]
+    Journals,
+    #[serde(rename = "list-task")]
+    #[display("list-task")]
+    ListTask,
+    #[serde(rename = "newspaper")]
+    #[display("newspaper")]
+    Newspaper,
+    #[serde(rename = "paperclip")]
+    #[display("paperclip")]
+    Paperclip,
+    #[serde(rename = "people")]
+    #[display("people")]
+    People,
+    #[serde(rename = "person")]
+    #[display("person")]
+    Person,
+    #[serde(rename = "printer")]
+    #[display("printer")]
+    Printer,
+    #[serde(rename = "receipt")]
+    #[display("receipt")]
+    Receipt,
+    #[serde(rename = "safe")]
+    #[display("safe")]
+    Safe,
+    #[serde(rename = "search")]
+    #[display("search")]
+    Search,
+    #[serde(rename = "send")]
+    #[display("send")]
+    Send,
+    #[serde(rename = "shop")]
+    #[display("shop")]
+    Shop,
+    #[serde(rename = "stack")]
+    #[display("stack")]
+    Stack,
+    #[serde(rename = "stars")]
+    #[display("stars")]
+    Stars,
+    #[serde(rename = "tag")]
+    #[display("tag")]
+    Tag,
+    #[serde(rename = "tags")]
+    #[display("tags")]
+    Tags,
+    #[serde(rename = "telephone")]
+    #[display("telephone")]
+    Telephone,
+    #[serde(rename = "truck")]
+    #[display("truck")]
+    Truck,
+    #[serde(rename = "upc-scan")]
+    #[display("upc-scan")]
+    UpcScan,
+    #[serde(rename = "wallet2")]
+    #[display("wallet2")]
+    Wallet2,
+}
+
 #[doc = "* `1` - No encryption\n* `2` - Use SSL\n* `3` - Use STARTTLS"]
 #[derive(
     serde_repr :: Serialize_repr,
@@ -3368,6 +4770,61 @@ impl tabled::Tabled for Index {
     }
 }
 
+#[doc = "* `openai-like` - OpenAI-compatible\n* `ollama` - Ollama"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum LlmBackendEnum {
+    #[serde(rename = "openai-like")]
+    #[display("openai-like")]
+    OpenaiLike,
+    #[serde(rename = "ollama")]
+    #[display("ollama")]
+    Ollama,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[doc = "* `openai-like` - OpenAI-compatible\n* `huggingface` - Huggingface\n* `ollama` - Ollama"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum LlmEmbeddingBackendEnum {
+    #[serde(rename = "openai-like")]
+    #[display("openai-like")]
+    OpenaiLike,
+    #[serde(rename = "huggingface")]
+    #[display("huggingface")]
+    Huggingface,
+    #[serde(rename = "ollama")]
+    #[display("ollama")]
+    Ollama,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
@@ -3422,9 +4879,7 @@ pub struct MailAccount {
     pub id: i64,
     pub name: String,
     pub imap_server: String,
-    #[doc = "This is usually 143 for unencrypted and STARTTLS connections, and 993 for SSL connections."]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub imap_port: Option<i64>,
+    pub imap_port: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub imap_security: Option<ImapSecurityEnum>,
     pub username: String,
@@ -3462,11 +4917,7 @@ impl tabled::Tabled for MailAccount {
             format!("{:?}", self.id).into(),
             self.name.clone().into(),
             self.imap_server.clone().into(),
-            if let Some(imap_port) = &self.imap_port {
-                format!("{imap_port:?}").into()
-            } else {
-                String::new().into()
-            },
+            format!("{:?}", self.imap_port).into(),
             if let Some(imap_security) = &self.imap_security {
                 format!("{imap_security:?}").into()
             } else {
@@ -3564,9 +5015,7 @@ impl tabled::Tabled for MailAccountProcessResponse {
 pub struct MailAccountRequest {
     pub name: String,
     pub imap_server: String,
-    #[doc = "This is usually 143 for unencrypted and STARTTLS connections, and 993 for SSL connections."]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub imap_port: Option<i64>,
+    pub imap_port: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub imap_security: Option<ImapSecurityEnum>,
     pub username: String,
@@ -3579,7 +5028,7 @@ pub struct MailAccountRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub account_type: Option<AccountTypeEnum>,
     #[doc = "The expiration date of the refresh token. "]
@@ -3604,11 +5053,7 @@ impl tabled::Tabled for MailAccountRequest {
         vec![
             self.name.clone().into(),
             self.imap_server.clone().into(),
-            if let Some(imap_port) = &self.imap_port {
-                format!("{imap_port:?}").into()
-            } else {
-                String::new().into()
-            },
+            format!("{:?}", self.imap_port).into(),
             if let Some(imap_security) = &self.imap_security {
                 format!("{imap_security:?}").into()
             } else {
@@ -3755,6 +5200,9 @@ pub struct MailRule {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     pub user_can_change: bool,
+    #[doc = "If True, no further rules will be processed after this one if any document is queued."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stop_processing: Option<bool>,
 }
 
 impl std::fmt::Display for MailRule {
@@ -3769,7 +5217,7 @@ impl std::fmt::Display for MailRule {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for MailRule {
-    const LENGTH: usize = 26;
+    const LENGTH: usize = 27;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.id).into(),
@@ -3890,6 +5338,11 @@ impl tabled::Tabled for MailRule {
                 String::new().into()
             },
             format!("{:?}", self.user_can_change).into(),
+            if let Some(stop_processing) = &self.stop_processing {
+                format!("{stop_processing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -3921,6 +5374,7 @@ impl tabled::Tabled for MailRule {
             "pdf_layout".into(),
             "owner".into(),
             "user_can_change".into(),
+            "stop_processing".into(),
         ]
     }
 }
@@ -4009,7 +5463,10 @@ pub struct MailRuleRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
+    #[doc = "If True, no further rules will be processed after this one if any document is queued."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stop_processing: Option<bool>,
 }
 
 impl std::fmt::Display for MailRuleRequest {
@@ -4024,7 +5481,7 @@ impl std::fmt::Display for MailRuleRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for MailRuleRequest {
-    const LENGTH: usize = 25;
+    const LENGTH: usize = 26;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             self.name.clone().into(),
@@ -4148,6 +5605,11 @@ impl tabled::Tabled for MailRuleRequest {
             } else {
                 String::new().into()
             },
+            if let Some(stop_processing) = &self.stop_processing {
+                format!("{stop_processing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -4178,6 +5640,7 @@ impl tabled::Tabled for MailRuleRequest {
             "pdf_layout".into(),
             "owner".into(),
             "set_permissions".into(),
+            "stop_processing".into(),
         ]
     }
 }
@@ -4217,19 +5680,197 @@ pub enum MatchingAlgorithm {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct MergeDocumentsAsVersionsRequest {
+    pub documents: Vec<i64>,
+    pub root_document_id: i64,
+    #[serde(default)]
+    pub from_webui: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_label: Option<String>,
+}
+
+impl std::fmt::Display for MergeDocumentsAsVersionsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for MergeDocumentsAsVersionsRequest {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.documents).into(),
+            format!("{:?}", self.root_document_id).into(),
+            format!("{:?}", self.from_webui).into(),
+            if let Some(version_label) = &self.version_label {
+                format!("{version_label:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "root_document_id".into(),
+            "from_webui".into(),
+            "version_label".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct MergeDocumentsAsVersionsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for MergeDocumentsAsVersionsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for MergeDocumentsAsVersionsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct MergeDocumentsRequest {
+    pub documents: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metadata_document_id: Option<i64>,
+    #[serde(default)]
+    pub delete_originals: bool,
+    #[serde(default)]
+    pub archive_fallback: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_mode: Option<String>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for MergeDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for MergeDocumentsRequest {
+    const LENGTH: usize = 6;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.documents).into(),
+            if let Some(metadata_document_id) = &self.metadata_document_id {
+                format!("{metadata_document_id:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.delete_originals).into(),
+            format!("{:?}", self.archive_fallback).into(),
+            if let Some(source_mode) = &self.source_mode {
+                format!("{source_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "metadata_document_id".into(),
+            "delete_originals".into(),
+            "archive_fallback".into(),
+            "source_mode".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct MergeDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for MergeDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for MergeDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct Metadata {
     pub original_checksum: String,
     pub original_size: i64,
     pub original_mime_type: String,
     pub media_filename: String,
     pub has_archive_version: bool,
-    pub original_metadata: std::collections::HashMap<String, serde_json::Value>,
-    pub archive_checksum: String,
-    pub archive_media_filename: String,
+    pub original_metadata: Vec<OriginalMetadataEntry>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive_checksum: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive_media_filename: Option<String>,
     pub original_filename: String,
-    pub archive_size: i64,
-    pub archive_metadata: std::collections::HashMap<String, serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive_metadata: Option<Vec<ArchiveMetadataEntry>>,
     pub lang: String,
+    pub barcodes: Vec<DocumentBarcode>,
 }
 
 impl std::fmt::Display for Metadata {
@@ -4244,7 +5885,7 @@ impl std::fmt::Display for Metadata {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for Metadata {
-    const LENGTH: usize = 12;
+    const LENGTH: usize = 13;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             self.original_checksum.clone().into(),
@@ -4253,12 +5894,29 @@ impl tabled::Tabled for Metadata {
             self.media_filename.clone().into(),
             format!("{:?}", self.has_archive_version).into(),
             format!("{:?}", self.original_metadata).into(),
-            self.archive_checksum.clone().into(),
-            self.archive_media_filename.clone().into(),
+            if let Some(archive_checksum) = &self.archive_checksum {
+                format!("{archive_checksum:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(archive_media_filename) = &self.archive_media_filename {
+                format!("{archive_media_filename:?}").into()
+            } else {
+                String::new().into()
+            },
             self.original_filename.clone().into(),
-            format!("{:?}", self.archive_size).into(),
-            format!("{:?}", self.archive_metadata).into(),
+            if let Some(archive_size) = &self.archive_size {
+                format!("{archive_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(archive_metadata) = &self.archive_metadata {
+                format!("{archive_metadata:?}").into()
+            } else {
+                String::new().into()
+            },
             self.lang.clone().into(),
+            format!("{:?}", self.barcodes).into(),
         ]
     }
 
@@ -4276,11 +5934,12 @@ impl tabled::Tabled for Metadata {
             "archive_size".into(),
             "archive_metadata".into(),
             "lang".into(),
+            "barcodes".into(),
         ]
     }
 }
 
-#[doc = "* `set_correspondent` - set_correspondent\n* `set_document_type` - set_document_type\n* `set_storage_path` - set_storage_path\n* `add_tag` - add_tag\n* `remove_tag` - remove_tag\n* `modify_tags` - modify_tags\n* `modify_custom_fields` - modify_custom_fields\n* `delete` - delete\n* `reprocess` - reprocess\n* `set_permissions` - set_permissions\n* `rotate` - rotate\n* `merge` - merge\n* `split` - split\n* `delete_pages` - delete_pages\n* `edit_pdf` - edit_pdf"]
+#[doc = "* `set_correspondent` - set_correspondent\n* `set_document_type` - set_document_type\n* `set_storage_path` - set_storage_path\n* `add_tag` - add_tag\n* `remove_tag` - remove_tag\n* `modify_tags` - modify_tags\n* `modify_custom_fields` - modify_custom_fields\n* `set_permissions` - set_permissions\n* `run_workflow` - run_workflow\n* `delete` - delete\n* `reprocess` - reprocess\n* `rotate` - rotate\n* `merge` - merge\n* `edit_pdf` - edit_pdf\n* `remove_password` - remove_password\n* `split` - split\n* `delete_pages` - delete_pages"]
 #[derive(
     serde :: Serialize,
     serde :: Deserialize,
@@ -4316,30 +5975,36 @@ pub enum MethodEnum {
     #[serde(rename = "modify_custom_fields")]
     #[display("modify_custom_fields")]
     ModifyCustomFields,
+    #[serde(rename = "set_permissions")]
+    #[display("set_permissions")]
+    SetPermissions,
+    #[serde(rename = "run_workflow")]
+    #[display("run_workflow")]
+    RunWorkflow,
     #[serde(rename = "delete")]
     #[display("delete")]
     Delete,
     #[serde(rename = "reprocess")]
     #[display("reprocess")]
     Reprocess,
-    #[serde(rename = "set_permissions")]
-    #[display("set_permissions")]
-    SetPermissions,
     #[serde(rename = "rotate")]
     #[display("rotate")]
     Rotate,
     #[serde(rename = "merge")]
     #[display("merge")]
     Merge,
+    #[serde(rename = "edit_pdf")]
+    #[display("edit_pdf")]
+    EditPdf,
+    #[serde(rename = "remove_password")]
+    #[display("remove_password")]
+    RemovePassword,
     #[serde(rename = "split")]
     #[display("split")]
     Split,
     #[serde(rename = "delete_pages")]
     #[display("delete_pages")]
     DeletePages,
-    #[serde(rename = "edit_pdf")]
-    #[display("edit_pdf")]
-    EditPdf,
 }
 
 #[derive(
@@ -4347,7 +6012,8 @@ pub enum MethodEnum {
 )]
 #[allow(non_snake_case)]
 pub struct MigrationStatus {
-    pub latest_migration: String,
+    #[serde(default)]
+    pub latest_migration: Option<String>,
     pub unapplied_migrations: Vec<String>,
 }
 
@@ -4366,7 +6032,7 @@ impl tabled::Tabled for MigrationStatus {
     const LENGTH: usize = 2;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            self.latest_migration.clone().into(),
+            format!("{:?}", self.latest_migration).into(),
             format!("{:?}", self.unapplied_migrations).into(),
         ]
     }
@@ -4376,7 +6042,41 @@ impl tabled::Tabled for MigrationStatus {
     }
 }
 
-#[doc = "* `skip` - skip\n* `redo` - redo\n* `force` - force\n* `skip_noarchive` - skip_noarchive"]
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct MimeTypeCount {
+    pub mime_type: String,
+    pub mime_type_count: i64,
+}
+
+impl std::fmt::Display for MimeTypeCount {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for MimeTypeCount {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.mime_type.clone().into(),
+            format!("{:?}", self.mime_type_count).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["mime_type".into(), "mime_type_count".into()]
+    }
+}
+
+#[doc = "* `auto` - auto\n* `force` - force\n* `redo` - redo\n* `off` - off"]
 #[derive(
     serde :: Serialize,
     serde :: Deserialize,
@@ -4391,18 +6091,18 @@ impl tabled::Tabled for MigrationStatus {
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
 pub enum ModeEnum {
-    #[serde(rename = "skip")]
-    #[display("skip")]
-    Skip,
-    #[serde(rename = "redo")]
-    #[display("redo")]
-    Redo,
+    #[serde(rename = "auto")]
+    #[display("auto")]
+    Auto,
     #[serde(rename = "force")]
     #[display("force")]
     Force,
-    #[serde(rename = "skip_noarchive")]
-    #[display("skip_noarchive")]
-    SkipNoarchive,
+    #[serde(rename = "redo")]
+    #[display("redo")]
+    Redo,
+    #[serde(rename = "off")]
+    #[display("off")]
+    Off,
     #[serde(rename = "")]
     #[display("")]
     Empty,
@@ -4412,11 +6112,13 @@ pub enum ModeEnum {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
-pub struct NoteCreateRequestRequest {
+pub struct NoteCreateRequest {
     pub note: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub format: Option<NoteFormatEnum>,
 }
 
-impl std::fmt::Display for NoteCreateRequestRequest {
+impl std::fmt::Display for NoteCreateRequest {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
         write!(
             f,
@@ -4427,15 +6129,45 @@ impl std::fmt::Display for NoteCreateRequestRequest {
 }
 
 #[cfg(feature = "tabled")]
-impl tabled::Tabled for NoteCreateRequestRequest {
-    const LENGTH: usize = 1;
+impl tabled::Tabled for NoteCreateRequest {
+    const LENGTH: usize = 2;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![self.note.clone().into()]
+        vec![
+            self.note.clone().into(),
+            if let Some(format) = &self.format {
+                format!("{format:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["note".into()]
+        vec!["note".into(), "format".into()]
     }
+}
+
+#[doc = "* `plain` - Plain\n* `markdown` - Markdown"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum NoteFormatEnum {
+    #[serde(rename = "plain")]
+    #[display("plain")]
+    Plain,
+    #[serde(rename = "markdown")]
+    #[display("markdown")]
+    Markdown,
 }
 
 #[derive(
@@ -4447,6 +6179,9 @@ pub struct Notes {
     #[doc = "Note for the document"]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    #[doc = "* `plain` - Plain\n* `markdown` - Markdown"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub format: Option<NoteFormatEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub created: Option<chrono::DateTime<chrono::Utc>>,
     pub user: BasicUser,
@@ -4464,12 +6199,17 @@ impl std::fmt::Display for Notes {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for Notes {
-    const LENGTH: usize = 4;
+    const LENGTH: usize = 5;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.id).into(),
             if let Some(note) = &self.note {
                 format!("{note:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(format) = &self.format {
+                format!("{format:?}").into()
             } else {
                 String::new().into()
             },
@@ -4483,7 +6223,13 @@ impl tabled::Tabled for Notes {
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["id".into(), "note".into(), "created".into(), "user".into()]
+        vec![
+            "id".into(),
+            "note".into(),
+            "format".into(),
+            "created".into(),
+            "user".into(),
+        ]
     }
 }
 
@@ -4495,6 +6241,9 @@ pub struct NotesRequest {
     #[doc = "Note for the document"]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    #[doc = "* `plain` - Plain\n* `markdown` - Markdown"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub format: Option<NoteFormatEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub created: Option<chrono::DateTime<chrono::Utc>>,
 }
@@ -4511,11 +6260,16 @@ impl std::fmt::Display for NotesRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for NotesRequest {
-    const LENGTH: usize = 2;
+    const LENGTH: usize = 3;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(note) = &self.note {
                 format!("{note:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(format) = &self.format {
+                format!("{format:?}").into()
             } else {
                 String::new().into()
             },
@@ -4528,7 +6282,7 @@ impl tabled::Tabled for NotesRequest {
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["note".into(), "created".into()]
+        vec!["note".into(), "format".into(), "created".into()]
     }
 }
 
@@ -4561,6 +6315,761 @@ pub enum ObjectTypeEnum {
     StoragePaths,
 }
 
+#[doc = "The body of an error response from the OCR template actions."]
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrError {
+    pub error: String,
+}
+
+impl std::fmt::Display for OcrError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrError {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.error.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["error".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplate {
+    pub id: i64,
+    pub name: String,
+    #[serde(rename = "match", default, skip_serializing_if = "Option::is_none")]
+    pub match_: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matching_algorithm: Option<WorkflowTriggerMatchingAlgorithmEnum>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is_insensitive: Option<bool>,
+    #[doc = "Width of the image the zones were drawn on (px)"]
+    pub source_width: i64,
+    #[doc = "Height of the image the zones were drawn on (px)"]
+    pub source_height: i64,
+    #[doc = "Document used for previewing zones in the editor"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sample_document: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub combine_formats: Option<std::collections::HashMap<String, String>>,
+    pub created: chrono::DateTime<chrono::Utc>,
+    pub updated: chrono::DateTime<chrono::Utc>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zones: Option<Vec<OcrTemplateZone>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<i64>,
+    pub user_can_change: bool,
+}
+
+impl std::fmt::Display for OcrTemplate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplate {
+    const LENGTH: usize = 15;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            self.name.clone().into(),
+            if let Some(match_) = &self.match_ {
+                format!("{match_:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(matching_algorithm) = &self.matching_algorithm {
+                format!("{matching_algorithm:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(is_insensitive) = &self.is_insensitive {
+                format!("{is_insensitive:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.source_width).into(),
+            format!("{:?}", self.source_height).into(),
+            if let Some(sample_document) = &self.sample_document {
+                format!("{sample_document:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(enabled) = &self.enabled {
+                format!("{enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(combine_formats) = &self.combine_formats {
+                format!("{combine_formats:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.created).into(),
+            format!("{:?}", self.updated).into(),
+            if let Some(zones) = &self.zones {
+                format!("{zones:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(owner) = &self.owner {
+                format!("{owner:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.user_can_change).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "name".into(),
+            "match_".into(),
+            "matching_algorithm".into(),
+            "is_insensitive".into(),
+            "source_width".into(),
+            "source_height".into(),
+            "sample_document".into(),
+            "enabled".into(),
+            "combine_formats".into(),
+            "created".into(),
+            "updated".into(),
+            "zones".into(),
+            "owner".into(),
+            "user_can_change".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateRequest {
+    pub name: String,
+    #[serde(rename = "match", default, skip_serializing_if = "Option::is_none")]
+    pub match_: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matching_algorithm: Option<WorkflowTriggerMatchingAlgorithmEnum>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is_insensitive: Option<bool>,
+    #[doc = "Width of the image the zones were drawn on (px)"]
+    pub source_width: i64,
+    #[doc = "Height of the image the zones were drawn on (px)"]
+    pub source_height: i64,
+    #[doc = "Document used for previewing zones in the editor"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sample_document: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub combine_formats: Option<std::collections::HashMap<String, String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zones: Option<Vec<OcrTemplateZoneRequest>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_permissions: Option<SetPermissionsRequest>,
+}
+
+impl std::fmt::Display for OcrTemplateRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateRequest {
+    const LENGTH: usize = 12;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.name.clone().into(),
+            if let Some(match_) = &self.match_ {
+                format!("{match_:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(matching_algorithm) = &self.matching_algorithm {
+                format!("{matching_algorithm:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(is_insensitive) = &self.is_insensitive {
+                format!("{is_insensitive:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.source_width).into(),
+            format!("{:?}", self.source_height).into(),
+            if let Some(sample_document) = &self.sample_document {
+                format!("{sample_document:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(enabled) = &self.enabled {
+                format!("{enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(combine_formats) = &self.combine_formats {
+                format!("{combine_formats:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zones) = &self.zones {
+                format!("{zones:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(owner) = &self.owner {
+                format!("{owner:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(set_permissions) = &self.set_permissions {
+                format!("{set_permissions:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "name".into(),
+            "match_".into(),
+            "matching_algorithm".into(),
+            "is_insensitive".into(),
+            "source_width".into(),
+            "source_height".into(),
+            "sample_document".into(),
+            "enabled".into(),
+            "combine_formats".into(),
+            "zones".into(),
+            "owner".into(),
+            "set_permissions".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateTestRequest {
+    pub document: i64,
+    pub zone: OcrTemplateZoneTestRequest,
+}
+
+impl std::fmt::Display for OcrTemplateTestRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateTestRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.document).into(),
+            format!("{:?}", self.zone).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["document".into(), "zone".into()]
+    }
+}
+
+#[doc = "The extraction preview returned for an ad-hoc zone."]
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateTestResult {
+    #[serde(default)]
+    pub raw_text: Option<String>,
+    #[serde(default)]
+    pub value: Option<String>,
+    #[serde(default)]
+    pub regex: Option<String>,
+    #[doc = "Whether the value fully matches the regex, or null when not checked."]
+    #[serde(default)]
+    pub regex_match: Option<bool>,
+}
+
+impl std::fmt::Display for OcrTemplateTestResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateTestResult {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.raw_text).into(),
+            format!("{:?}", self.value).into(),
+            format!("{:?}", self.regex).into(),
+            format!("{:?}", self.regex_match).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "raw_text".into(),
+            "value".into(),
+            "regex".into(),
+            "regex_match".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateZone {
+    pub id: i64,
+    #[doc = "Descriptive name for this zone (e.g. 'Invoice Number')"]
+    pub name: String,
+    #[doc = "Where the extracted value is written: a custom field, or a built-in document field (title, ASN, created date)\n\n* `custom_field` - Custom field\n* `title` - Title\n* `asn` - Archive serial number\n* `created` - Date created"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target: Option<TargetEnum>,
+    #[doc = "Target custom field (only used when target is 'custom_field')"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_field: Option<i64>,
+    #[doc = "Page (1 = first, -1 = last; blank = first page)"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<i64>,
+    #[doc = "Left edge (px)"]
+    pub x: i64,
+    #[doc = "Top edge (px)"]
+    pub y: i64,
+    #[doc = "Zone width (px)"]
+    pub width: i64,
+    #[doc = "Zone height (px)"]
+    pub height: i64,
+    #[doc = "Tesseract language code(s), e.g. 'deu+eng'"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ocr_language: Option<String>,
+    #[doc = "* `none` - None\n* `strip` - Strip whitespace\n* `uppercase` - Uppercase\n* `lowercase` - Lowercase\n* `numeric` - Numeric only\n* `strip_punctuation` - Remove leading/trailing punctuation\n* `date` - Parse date\n* `qr_code` - Read QR/barcode"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transform: Option<TransformEnum>,
+    #[doc = "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank = auto-detect."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub date_format: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order: Option<i64>,
+    #[doc = "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_width: Option<i64>,
+    #[doc = "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_height: Option<i64>,
+    #[doc = "Optional regex pattern. Extracted text is only accepted if it fully matches."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validation_regex: Option<String>,
+}
+
+impl std::fmt::Display for OcrTemplateZone {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateZone {
+    const LENGTH: usize = 16;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            self.name.clone().into(),
+            if let Some(target) = &self.target {
+                format!("{target:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(custom_field) = &self.custom_field {
+                format!("{custom_field:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(page) = &self.page {
+                format!("{page:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.x).into(),
+            format!("{:?}", self.y).into(),
+            format!("{:?}", self.width).into(),
+            format!("{:?}", self.height).into(),
+            if let Some(ocr_language) = &self.ocr_language {
+                format!("{ocr_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(transform) = &self.transform {
+                format!("{transform:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(date_format) = &self.date_format {
+                format!("{date_format:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(order) = &self.order {
+                format!("{order:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_width) = &self.zone_source_width {
+                format!("{zone_source_width:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_height) = &self.zone_source_height {
+                format!("{zone_source_height:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(validation_regex) = &self.validation_regex {
+                format!("{validation_regex:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "name".into(),
+            "target".into(),
+            "custom_field".into(),
+            "page".into(),
+            "x".into(),
+            "y".into(),
+            "width".into(),
+            "height".into(),
+            "ocr_language".into(),
+            "transform".into(),
+            "date_format".into(),
+            "order".into(),
+            "zone_source_width".into(),
+            "zone_source_height".into(),
+            "validation_regex".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateZoneRequest {
+    #[doc = "Descriptive name for this zone (e.g. 'Invoice Number')"]
+    pub name: String,
+    #[doc = "Where the extracted value is written: a custom field, or a built-in document field (title, ASN, created date)\n\n* `custom_field` - Custom field\n* `title` - Title\n* `asn` - Archive serial number\n* `created` - Date created"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target: Option<TargetEnum>,
+    #[doc = "Target custom field (only used when target is 'custom_field')"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_field: Option<i64>,
+    #[doc = "Page (1 = first, -1 = last; blank = first page)"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<i64>,
+    #[doc = "Left edge (px)"]
+    pub x: i64,
+    #[doc = "Top edge (px)"]
+    pub y: i64,
+    #[doc = "Zone width (px)"]
+    pub width: i64,
+    #[doc = "Zone height (px)"]
+    pub height: i64,
+    #[doc = "Tesseract language code(s), e.g. 'deu+eng'"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ocr_language: Option<String>,
+    #[doc = "* `none` - None\n* `strip` - Strip whitespace\n* `uppercase` - Uppercase\n* `lowercase` - Lowercase\n* `numeric` - Numeric only\n* `strip_punctuation` - Remove leading/trailing punctuation\n* `date` - Parse date\n* `qr_code` - Read QR/barcode"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transform: Option<TransformEnum>,
+    #[doc = "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank = auto-detect."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub date_format: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order: Option<i64>,
+    #[doc = "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_width: Option<i64>,
+    #[doc = "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_height: Option<i64>,
+    #[doc = "Optional regex pattern. Extracted text is only accepted if it fully matches."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validation_regex: Option<String>,
+}
+
+impl std::fmt::Display for OcrTemplateZoneRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateZoneRequest {
+    const LENGTH: usize = 15;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.name.clone().into(),
+            if let Some(target) = &self.target {
+                format!("{target:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(custom_field) = &self.custom_field {
+                format!("{custom_field:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(page) = &self.page {
+                format!("{page:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.x).into(),
+            format!("{:?}", self.y).into(),
+            format!("{:?}", self.width).into(),
+            format!("{:?}", self.height).into(),
+            if let Some(ocr_language) = &self.ocr_language {
+                format!("{ocr_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(transform) = &self.transform {
+                format!("{transform:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(date_format) = &self.date_format {
+                format!("{date_format:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(order) = &self.order {
+                format!("{order:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_width) = &self.zone_source_width {
+                format!("{zone_source_width:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_height) = &self.zone_source_height {
+                format!("{zone_source_height:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(validation_regex) = &self.validation_regex {
+                format!("{validation_regex:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "name".into(),
+            "target".into(),
+            "custom_field".into(),
+            "page".into(),
+            "x".into(),
+            "y".into(),
+            "width".into(),
+            "height".into(),
+            "ocr_language".into(),
+            "transform".into(),
+            "date_format".into(),
+            "order".into(),
+            "zone_source_width".into(),
+            "zone_source_height".into(),
+            "validation_regex".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateZoneTestRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub x: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub y: Option<i64>,
+    pub width: i64,
+    pub height: i64,
+    #[doc = "Page (1 = first, -1 = last; blank = first page)"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<i64>,
+    #[doc = "Tesseract language code(s), e.g. 'deu+eng'"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ocr_language: Option<String>,
+    #[doc = "* `none` - None\n* `strip` - Strip whitespace\n* `uppercase` - Uppercase\n* `lowercase` - Lowercase\n* `numeric` - Numeric only\n* `strip_punctuation` - Remove leading/trailing punctuation\n* `date` - Parse date\n* `qr_code` - Read QR/barcode"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transform: Option<TransformEnum>,
+    #[doc = "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank = auto-detect."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub date_format: Option<String>,
+    #[doc = "Optional regex pattern. Extracted text is only accepted if it fully matches."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validation_regex: Option<String>,
+    #[doc = "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_width: Option<i64>,
+    #[doc = "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_height: Option<i64>,
+}
+
+impl std::fmt::Display for OcrTemplateZoneTestRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateZoneTestRequest {
+    const LENGTH: usize = 12;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(name) = &self.name {
+                format!("{name:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(x) = &self.x {
+                format!("{x:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(y) = &self.y {
+                format!("{y:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.width).into(),
+            format!("{:?}", self.height).into(),
+            if let Some(page) = &self.page {
+                format!("{page:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ocr_language) = &self.ocr_language {
+                format!("{ocr_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(transform) = &self.transform {
+                format!("{transform:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(date_format) = &self.date_format {
+                format!("{date_format:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(validation_regex) = &self.validation_regex {
+                format!("{validation_regex:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_width) = &self.zone_source_width {
+                format!("{zone_source_width:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_height) = &self.zone_source_height {
+                format!("{zone_source_height:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "name".into(),
+            "x".into(),
+            "y".into(),
+            "width".into(),
+            "height".into(),
+            "page".into(),
+            "ocr_language".into(),
+            "transform".into(),
+            "date_format".into(),
+            "validation_regex".into(),
+            "zone_source_width".into(),
+            "zone_source_height".into(),
+        ]
+    }
+}
+
 #[doc = "* `set_permissions` - set_permissions\n* `delete` - delete"]
 #[derive(
     serde :: Serialize,
@@ -4582,6 +7091,49 @@ pub enum OperationEnum {
     #[serde(rename = "delete")]
     #[display("delete")]
     Delete,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OriginalMetadataEntry {
+    pub namespace: String,
+    pub prefix: String,
+    pub key: String,
+    pub value: String,
+}
+
+impl std::fmt::Display for OriginalMetadataEntry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OriginalMetadataEntry {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.namespace.clone().into(),
+            self.prefix.clone().into(),
+            self.key.clone().into(),
+            self.value.clone().into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "namespace".into(),
+            "prefix".into(),
+            "key".into(),
+            "value".into(),
+        ]
+    }
 }
 
 #[doc = "* `pdf` - pdf\n* `pdfa` - pdfa\n* `pdfa-1` - pdfa-1\n* `pdfa-2` - pdfa-2\n* `pdfa-3` - pdfa-3"]
@@ -4630,8 +7182,6 @@ pub struct PaginatedCorrespondentList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<Correspondent>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedCorrespondentList {
@@ -4680,7 +7230,7 @@ impl crate::types::paginate::Pagination for PaginatedCorrespondentList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedCorrespondentList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -4695,11 +7245,6 @@ impl tabled::Tabled for PaginatedCorrespondentList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -4709,7 +7254,6 @@ impl tabled::Tabled for PaginatedCorrespondentList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -4725,8 +7269,6 @@ pub struct PaginatedCustomFieldList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<CustomField>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedCustomFieldList {
@@ -4775,7 +7317,7 @@ impl crate::types::paginate::Pagination for PaginatedCustomFieldList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedCustomFieldList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -4790,11 +7332,6 @@ impl tabled::Tabled for PaginatedCustomFieldList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -4804,7 +7341,6 @@ impl tabled::Tabled for PaginatedCustomFieldList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -4820,8 +7356,6 @@ pub struct PaginatedDocumentList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<Document>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedDocumentList {
@@ -4870,7 +7404,7 @@ impl crate::types::paginate::Pagination for PaginatedDocumentList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedDocumentList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -4885,11 +7419,6 @@ impl tabled::Tabled for PaginatedDocumentList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -4899,7 +7428,6 @@ impl tabled::Tabled for PaginatedDocumentList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -4915,8 +7443,6 @@ pub struct PaginatedDocumentTypeList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<DocumentType>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedDocumentTypeList {
@@ -4965,7 +7491,7 @@ impl crate::types::paginate::Pagination for PaginatedDocumentTypeList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedDocumentTypeList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -4980,11 +7506,6 @@ impl tabled::Tabled for PaginatedDocumentTypeList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -4994,7 +7515,6 @@ impl tabled::Tabled for PaginatedDocumentTypeList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5010,8 +7530,6 @@ pub struct PaginatedGroupList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<Group>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedGroupList {
@@ -5060,7 +7578,7 @@ impl crate::types::paginate::Pagination for PaginatedGroupList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedGroupList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5075,11 +7593,6 @@ impl tabled::Tabled for PaginatedGroupList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5089,7 +7602,6 @@ impl tabled::Tabled for PaginatedGroupList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5105,8 +7617,6 @@ pub struct PaginatedLogEntryList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<LogEntry>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedLogEntryList {
@@ -5155,7 +7665,7 @@ impl crate::types::paginate::Pagination for PaginatedLogEntryList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedLogEntryList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5170,11 +7680,6 @@ impl tabled::Tabled for PaginatedLogEntryList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5184,7 +7689,6 @@ impl tabled::Tabled for PaginatedLogEntryList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5200,8 +7704,6 @@ pub struct PaginatedMailAccountList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<MailAccount>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedMailAccountList {
@@ -5250,7 +7752,7 @@ impl crate::types::paginate::Pagination for PaginatedMailAccountList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedMailAccountList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5265,11 +7767,6 @@ impl tabled::Tabled for PaginatedMailAccountList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5279,7 +7776,6 @@ impl tabled::Tabled for PaginatedMailAccountList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5295,8 +7791,6 @@ pub struct PaginatedMailRuleList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<MailRule>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedMailRuleList {
@@ -5345,7 +7839,7 @@ impl crate::types::paginate::Pagination for PaginatedMailRuleList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedMailRuleList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5360,11 +7854,6 @@ impl tabled::Tabled for PaginatedMailRuleList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5374,7 +7863,93 @@ impl tabled::Tabled for PaginatedMailRuleList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PaginatedOcrTemplateList {
+    pub count: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous: Option<String>,
+    pub results: Vec<OcrTemplate>,
+}
+
+impl std::fmt::Display for PaginatedOcrTemplateList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "requests")]
+impl crate::types::paginate::Pagination for PaginatedOcrTemplateList {
+    type Item = OcrTemplate;
+    fn has_more_pages(&self) -> bool {
+        self.next.is_some()
+    }
+
+    fn next_page_token(&self) -> Option<String> {
+        self.next.clone()
+    }
+
+    fn next_page(
+        &self,
+        req: reqwest::Request,
+    ) -> anyhow::Result<reqwest::Request, crate::types::error::Error> {
+        let mut req = req.try_clone().ok_or_else(|| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to clone request: {req:?}"
+            ))
+        })?;
+        *req.url_mut() = url::Url::parse(self.next.as_deref().unwrap_or("")).map_err(|_| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to parse url: {:?}",
+                self.next
+            ))
+        })?;
+        Ok(req)
+    }
+
+    fn items(&self) -> Vec<Self::Item> {
+        self.results.clone()
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PaginatedOcrTemplateList {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.count).into(),
+            if let Some(next) = &self.next {
+                format!("{next:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(previous) = &self.previous {
+                format!("{previous:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.results).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "count".into(),
+            "next".into(),
+            "previous".into(),
+            "results".into(),
         ]
     }
 }
@@ -5390,8 +7965,6 @@ pub struct PaginatedProcessedMailList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<ProcessedMail>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedProcessedMailList {
@@ -5440,7 +8013,7 @@ impl crate::types::paginate::Pagination for PaginatedProcessedMailList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedProcessedMailList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5455,11 +8028,6 @@ impl tabled::Tabled for PaginatedProcessedMailList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5469,7 +8037,6 @@ impl tabled::Tabled for PaginatedProcessedMailList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5485,8 +8052,6 @@ pub struct PaginatedSavedViewList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<SavedView>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedSavedViewList {
@@ -5535,7 +8100,7 @@ impl crate::types::paginate::Pagination for PaginatedSavedViewList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedSavedViewList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5550,11 +8115,6 @@ impl tabled::Tabled for PaginatedSavedViewList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5564,7 +8124,93 @@ impl tabled::Tabled for PaginatedSavedViewList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PaginatedShareLinkBundleList {
+    pub count: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous: Option<String>,
+    pub results: Vec<ShareLinkBundle>,
+}
+
+impl std::fmt::Display for PaginatedShareLinkBundleList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "requests")]
+impl crate::types::paginate::Pagination for PaginatedShareLinkBundleList {
+    type Item = ShareLinkBundle;
+    fn has_more_pages(&self) -> bool {
+        self.next.is_some()
+    }
+
+    fn next_page_token(&self) -> Option<String> {
+        self.next.clone()
+    }
+
+    fn next_page(
+        &self,
+        req: reqwest::Request,
+    ) -> anyhow::Result<reqwest::Request, crate::types::error::Error> {
+        let mut req = req.try_clone().ok_or_else(|| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to clone request: {req:?}"
+            ))
+        })?;
+        *req.url_mut() = url::Url::parse(self.next.as_deref().unwrap_or("")).map_err(|_| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to parse url: {:?}",
+                self.next
+            ))
+        })?;
+        Ok(req)
+    }
+
+    fn items(&self) -> Vec<Self::Item> {
+        self.results.clone()
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PaginatedShareLinkBundleList {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.count).into(),
+            if let Some(next) = &self.next {
+                format!("{next:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(previous) = &self.previous {
+                format!("{previous:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.results).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "count".into(),
+            "next".into(),
+            "previous".into(),
+            "results".into(),
         ]
     }
 }
@@ -5580,8 +8226,6 @@ pub struct PaginatedShareLinkList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<ShareLink>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedShareLinkList {
@@ -5630,7 +8274,7 @@ impl crate::types::paginate::Pagination for PaginatedShareLinkList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedShareLinkList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5645,11 +8289,6 @@ impl tabled::Tabled for PaginatedShareLinkList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5659,7 +8298,6 @@ impl tabled::Tabled for PaginatedShareLinkList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5675,8 +8313,6 @@ pub struct PaginatedStoragePathList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<StoragePath>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedStoragePathList {
@@ -5725,7 +8361,7 @@ impl crate::types::paginate::Pagination for PaginatedStoragePathList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedStoragePathList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5740,11 +8376,6 @@ impl tabled::Tabled for PaginatedStoragePathList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5754,7 +8385,6 @@ impl tabled::Tabled for PaginatedStoragePathList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5770,8 +8400,6 @@ pub struct PaginatedTagList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<Tag>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedTagList {
@@ -5820,7 +8448,7 @@ impl crate::types::paginate::Pagination for PaginatedTagList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedTagList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5835,11 +8463,6 @@ impl tabled::Tabled for PaginatedTagList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5849,7 +8472,93 @@ impl tabled::Tabled for PaginatedTagList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PaginatedTaskSerializer0List {
+    pub count: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous: Option<String>,
+    pub results: Vec<TaskSerializer0>,
+}
+
+impl std::fmt::Display for PaginatedTaskSerializer0List {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "requests")]
+impl crate::types::paginate::Pagination for PaginatedTaskSerializer0List {
+    type Item = TaskSerializer0;
+    fn has_more_pages(&self) -> bool {
+        self.next.is_some()
+    }
+
+    fn next_page_token(&self) -> Option<String> {
+        self.next.clone()
+    }
+
+    fn next_page(
+        &self,
+        req: reqwest::Request,
+    ) -> anyhow::Result<reqwest::Request, crate::types::error::Error> {
+        let mut req = req.try_clone().ok_or_else(|| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to clone request: {req:?}"
+            ))
+        })?;
+        *req.url_mut() = url::Url::parse(self.next.as_deref().unwrap_or("")).map_err(|_| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to parse url: {:?}",
+                self.next
+            ))
+        })?;
+        Ok(req)
+    }
+
+    fn items(&self) -> Vec<Self::Item> {
+        self.results.clone()
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PaginatedTaskSerializer0List {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.count).into(),
+            if let Some(next) = &self.next {
+                format!("{next:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(previous) = &self.previous {
+                format!("{previous:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.results).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "count".into(),
+            "next".into(),
+            "previous".into(),
+            "results".into(),
         ]
     }
 }
@@ -5865,8 +8574,6 @@ pub struct PaginatedUserList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<User>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedUserList {
@@ -5915,7 +8622,7 @@ impl crate::types::paginate::Pagination for PaginatedUserList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedUserList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5930,11 +8637,6 @@ impl tabled::Tabled for PaginatedUserList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5944,7 +8646,6 @@ impl tabled::Tabled for PaginatedUserList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5960,8 +8661,6 @@ pub struct PaginatedWorkflowActionList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<WorkflowAction>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedWorkflowActionList {
@@ -6010,7 +8709,7 @@ impl crate::types::paginate::Pagination for PaginatedWorkflowActionList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedWorkflowActionList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -6025,11 +8724,6 @@ impl tabled::Tabled for PaginatedWorkflowActionList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -6039,7 +8733,6 @@ impl tabled::Tabled for PaginatedWorkflowActionList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -6055,8 +8748,6 @@ pub struct PaginatedWorkflowList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<Workflow>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedWorkflowList {
@@ -6105,7 +8796,7 @@ impl crate::types::paginate::Pagination for PaginatedWorkflowList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedWorkflowList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -6120,11 +8811,6 @@ impl tabled::Tabled for PaginatedWorkflowList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -6134,7 +8820,6 @@ impl tabled::Tabled for PaginatedWorkflowList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -6150,8 +8835,6 @@ pub struct PaginatedWorkflowTriggerList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<WorkflowTrigger>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedWorkflowTriggerList {
@@ -6200,7 +8883,7 @@ impl crate::types::paginate::Pagination for PaginatedWorkflowTriggerList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedWorkflowTriggerList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -6215,11 +8898,6 @@ impl tabled::Tabled for PaginatedWorkflowTriggerList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -6229,7 +8907,6 @@ impl tabled::Tabled for PaginatedWorkflowTriggerList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -6315,6 +8992,12 @@ pub struct PatchedApplicationConfigurationRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barcode_tag_mapping: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_type: Option<OutputType>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pages: Option<i64>,
@@ -6323,7 +9006,7 @@ pub struct PatchedApplicationConfigurationRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<Mode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skip_archive_file: Option<SkipArchiveFile>,
+    pub archive_file_generation: Option<ArchiveFileGeneration>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image_dpi: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -6362,6 +9045,38 @@ pub struct PatchedApplicationConfigurationRequest {
     pub barcode_max_pages: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barcode_enable_tag: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_tag_split: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_store_values: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_engine: Option<RemoteOcrEngine>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_mode: Option<RemoteOcrMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_backend: Option<LlmEmbeddingBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_chunk_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_context_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_backend: Option<LlmBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_output_language: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_request_timeout: Option<i64>,
 }
 
 impl std::fmt::Display for PatchedApplicationConfigurationRequest {
@@ -6376,7 +9091,7 @@ impl std::fmt::Display for PatchedApplicationConfigurationRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PatchedApplicationConfigurationRequest {
-    const LENGTH: usize = 26;
+    const LENGTH: usize = 45;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(user_args) = &self.user_args {
@@ -6386,6 +9101,21 @@ impl tabled::Tabled for PatchedApplicationConfigurationRequest {
             },
             if let Some(barcode_tag_mapping) = &self.barcode_tag_mapping {
                 format!("{barcode_tag_mapping:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_api_key) = &self.llm_embedding_api_key {
+                format!("{llm_embedding_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_api_key) = &self.llm_api_key {
+                format!("{llm_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_api_key) = &self.remote_ocr_api_key {
+                format!("{remote_ocr_api_key:?}").into()
             } else {
                 String::new().into()
             },
@@ -6409,8 +9139,8 @@ impl tabled::Tabled for PatchedApplicationConfigurationRequest {
             } else {
                 String::new().into()
             },
-            if let Some(skip_archive_file) = &self.skip_archive_file {
-                format!("{skip_archive_file:?}").into()
+            if let Some(archive_file_generation) = &self.archive_file_generation {
+                format!("{archive_file_generation:?}").into()
             } else {
                 String::new().into()
             },
@@ -6509,6 +9239,86 @@ impl tabled::Tabled for PatchedApplicationConfigurationRequest {
             } else {
                 String::new().into()
             },
+            if let Some(barcode_tag_split) = &self.barcode_tag_split {
+                format!("{barcode_tag_split:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(barcode_store_values) = &self.barcode_store_values {
+                format!("{barcode_store_values:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_engine) = &self.remote_ocr_engine {
+                format!("{remote_ocr_engine:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_endpoint) = &self.remote_ocr_endpoint {
+                format!("{remote_ocr_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_mode) = &self.remote_ocr_mode {
+                format!("{remote_ocr_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_enabled) = &self.ai_enabled {
+                format!("{ai_enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_backend) = &self.llm_embedding_backend {
+                format!("{llm_embedding_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_model) = &self.llm_embedding_model {
+                format!("{llm_embedding_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_endpoint) = &self.llm_embedding_endpoint {
+                format!("{llm_embedding_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_chunk_size) = &self.llm_embedding_chunk_size {
+                format!("{llm_embedding_chunk_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_context_size) = &self.llm_context_size {
+                format!("{llm_context_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_backend) = &self.llm_backend {
+                format!("{llm_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_model) = &self.llm_model {
+                format!("{llm_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_endpoint) = &self.llm_endpoint {
+                format!("{llm_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_output_language) = &self.llm_output_language {
+                format!("{llm_output_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_request_timeout) = &self.llm_request_timeout {
+                format!("{llm_request_timeout:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -6516,11 +9326,14 @@ impl tabled::Tabled for PatchedApplicationConfigurationRequest {
         vec![
             "user_args".into(),
             "barcode_tag_mapping".into(),
+            "llm_embedding_api_key".into(),
+            "llm_api_key".into(),
+            "remote_ocr_api_key".into(),
             "output_type".into(),
             "pages".into(),
             "language".into(),
             "mode".into(),
-            "skip_archive_file".into(),
+            "archive_file_generation".into(),
             "image_dpi".into(),
             "unpaper_clean".into(),
             "deskew".into(),
@@ -6540,6 +9353,22 @@ impl tabled::Tabled for PatchedApplicationConfigurationRequest {
             "barcode_dpi".into(),
             "barcode_max_pages".into(),
             "barcode_enable_tag".into(),
+            "barcode_tag_split".into(),
+            "barcode_store_values".into(),
+            "remote_ocr_engine".into(),
+            "remote_ocr_endpoint".into(),
+            "remote_ocr_mode".into(),
+            "ai_enabled".into(),
+            "llm_embedding_backend".into(),
+            "llm_embedding_model".into(),
+            "llm_embedding_endpoint".into(),
+            "llm_embedding_chunk_size".into(),
+            "llm_context_size".into(),
+            "llm_backend".into(),
+            "llm_model".into(),
+            "llm_endpoint".into(),
+            "llm_output_language".into(),
+            "llm_request_timeout".into(),
         ]
     }
 }
@@ -6560,7 +9389,7 @@ pub struct PatchedCorrespondentRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for PatchedCorrespondentRequest {
@@ -6700,15 +9529,13 @@ pub struct PatchedDocumentRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[deprecated]
     pub created_date: Option<chrono::NaiveDate>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub deleted_at: Option<chrono::DateTime<chrono::Utc>>,
     #[doc = "The position of this document in your physical document archive."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub archive_serial_number: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_fields: Option<Vec<CustomFieldInstanceRequest>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -6727,7 +9554,7 @@ impl std::fmt::Display for PatchedDocumentRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PatchedDocumentRequest {
-    const LENGTH: usize = 14;
+    const LENGTH: usize = 13;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(correspondent) = &self.correspondent {
@@ -6770,11 +9597,6 @@ impl tabled::Tabled for PatchedDocumentRequest {
             } else {
                 String::new().into()
             },
-            if let Some(deleted_at) = &self.deleted_at {
-                format!("{deleted_at:?}").into()
-            } else {
-                String::new().into()
-            },
             if let Some(archive_serial_number) = &self.archive_serial_number {
                 format!("{archive_serial_number:?}").into()
             } else {
@@ -6813,7 +9635,6 @@ impl tabled::Tabled for PatchedDocumentRequest {
             "tags".into(),
             "created".into(),
             "created_date".into(),
-            "deleted_at".into(),
             "archive_serial_number".into(),
             "owner".into(),
             "set_permissions".into(),
@@ -6839,7 +9660,7 @@ pub struct PatchedDocumentTypeRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for PatchedDocumentTypeRequest {
@@ -6906,6 +9727,41 @@ impl tabled::Tabled for PatchedDocumentTypeRequest {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct PatchedDocumentVersionLabelRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_label: Option<String>,
+}
+
+impl std::fmt::Display for PatchedDocumentVersionLabelRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PatchedDocumentVersionLabelRequest {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![if let Some(version_label) = &self.version_label {
+            format!("{version_label:?}").into()
+        } else {
+            String::new().into()
+        }]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["version_label".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct PatchedGroupRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -6955,7 +9811,6 @@ pub struct PatchedMailAccountRequest {
     pub name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub imap_server: Option<String>,
-    #[doc = "This is usually 143 for unencrypted and STARTTLS connections, and 993 for SSL connections."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub imap_port: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -6972,7 +9827,7 @@ pub struct PatchedMailAccountRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub account_type: Option<AccountTypeEnum>,
     #[doc = "The expiration date of the refresh token. "]
@@ -7135,7 +9990,10 @@ pub struct PatchedMailRuleRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
+    #[doc = "If True, no further rules will be processed after this one if any document is queued."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stop_processing: Option<bool>,
 }
 
 impl std::fmt::Display for PatchedMailRuleRequest {
@@ -7150,7 +10008,7 @@ impl std::fmt::Display for PatchedMailRuleRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PatchedMailRuleRequest {
-    const LENGTH: usize = 25;
+    const LENGTH: usize = 26;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(name) = &self.name {
@@ -7282,6 +10140,11 @@ impl tabled::Tabled for PatchedMailRuleRequest {
             } else {
                 String::new().into()
             },
+            if let Some(stop_processing) = &self.stop_processing {
+                format!("{stop_processing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -7310,6 +10173,137 @@ impl tabled::Tabled for PatchedMailRuleRequest {
             "attachment_type".into(),
             "consumption_scope".into(),
             "pdf_layout".into(),
+            "owner".into(),
+            "set_permissions".into(),
+            "stop_processing".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PatchedOcrTemplateRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(rename = "match", default, skip_serializing_if = "Option::is_none")]
+    pub match_: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matching_algorithm: Option<WorkflowTriggerMatchingAlgorithmEnum>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is_insensitive: Option<bool>,
+    #[doc = "Width of the image the zones were drawn on (px)"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_width: Option<i64>,
+    #[doc = "Height of the image the zones were drawn on (px)"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_height: Option<i64>,
+    #[doc = "Document used for previewing zones in the editor"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sample_document: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub combine_formats: Option<std::collections::HashMap<String, String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zones: Option<Vec<OcrTemplateZoneRequest>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_permissions: Option<SetPermissionsRequest>,
+}
+
+impl std::fmt::Display for PatchedOcrTemplateRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PatchedOcrTemplateRequest {
+    const LENGTH: usize = 12;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(name) = &self.name {
+                format!("{name:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(match_) = &self.match_ {
+                format!("{match_:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(matching_algorithm) = &self.matching_algorithm {
+                format!("{matching_algorithm:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(is_insensitive) = &self.is_insensitive {
+                format!("{is_insensitive:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(source_width) = &self.source_width {
+                format!("{source_width:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(source_height) = &self.source_height {
+                format!("{source_height:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(sample_document) = &self.sample_document {
+                format!("{sample_document:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(enabled) = &self.enabled {
+                format!("{enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(combine_formats) = &self.combine_formats {
+                format!("{combine_formats:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zones) = &self.zones {
+                format!("{zones:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(owner) = &self.owner {
+                format!("{owner:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(set_permissions) = &self.set_permissions {
+                format!("{set_permissions:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "name".into(),
+            "match_".into(),
+            "matching_algorithm".into(),
+            "is_insensitive".into(),
+            "source_width".into(),
+            "source_height".into(),
+            "sample_document".into(),
+            "enabled".into(),
+            "combine_formats".into(),
+            "zones".into(),
             "owner".into(),
             "set_permissions".into(),
         ]
@@ -7414,10 +10408,9 @@ pub enum DisplayMode {
 pub struct PatchedSavedViewRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    #[doc = "* `archive` - Archive\n* `bank` - Bank\n* `basket` - Basket\n* `bell` - Bell\n* `bookmark` - Bookmark\n* `boxes` - Boxes\n* `briefcase` - Briefcase\n* `building` - Building\n* `calculator` - Calculator\n* `calendar` - Calendar\n* `camera` - Camera\n* `card-checklist` - Checklist\n* `cash` - Cash\n* `chat-left-text` - Chat\n* `check-circle` - Check\n* `clipboard` - Clipboard\n* `clock-history` - Clock\n* `credit-card` - Credit card\n* `download` - Download\n* `envelope` - Envelope\n* `exclamation-triangle` - Warning\n* `file-earmark` - File\n* `file-earmark-check` - Checked file\n* `file-earmark-lock` - Locked file\n* `file-earmark-medical` - Medical file\n* `file-earmark-person` - Person file\n* `file-earmark-spreadsheet` - Spreadsheet\n* `file-text` - Text file\n* `files` - Files\n* `folder` - Folder\n* `funnel` - Filter\n* `gear` - Gear\n* `globe2` - Globe\n* `hash` - Hash\n* `heart` - Heart\n* `house` - House\n* `inbox` - Inbox\n* `journals` - Journals\n* `list-task` - Task list\n* `newspaper` - Newspaper\n* `paperclip` - Attachment\n* `people` - People\n* `person` - Person\n* `printer` - Printer\n* `receipt` - Receipt\n* `safe` - Safe\n* `search` - Search\n* `send` - Send\n* `shop` - Shop\n* `stack` - Stack\n* `stars` - Stars\n* `tag` - Tag\n* `tags` - Tags\n* `telephone` - Telephone\n* `truck` - Truck\n* `upc-scan` - Barcode\n* `wallet2` - Wallet"]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub show_on_dashboard: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub show_in_sidebar: Option<bool>,
+    pub icon: Option<IconEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sort_field: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -7429,9 +10422,11 @@ pub struct PatchedSavedViewRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_mode: Option<DisplayMode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub display_fields: Option<serde_json::Value>,
+    pub display_fields: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for PatchedSavedViewRequest {
@@ -7454,13 +10449,8 @@ impl tabled::Tabled for PatchedSavedViewRequest {
             } else {
                 String::new().into()
             },
-            if let Some(show_on_dashboard) = &self.show_on_dashboard {
-                format!("{show_on_dashboard:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(show_in_sidebar) = &self.show_in_sidebar {
-                format!("{show_in_sidebar:?}").into()
+            if let Some(icon) = &self.icon {
+                format!("{icon:?}").into()
             } else {
                 String::new().into()
             },
@@ -7499,14 +10489,18 @@ impl tabled::Tabled for PatchedSavedViewRequest {
             } else {
                 String::new().into()
             },
+            if let Some(set_permissions) = &self.set_permissions {
+                format!("{set_permissions:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             "name".into(),
-            "show_on_dashboard".into(),
-            "show_in_sidebar".into(),
+            "icon".into(),
             "sort_field".into(),
             "sort_reverse".into(),
             "filter_rules".into(),
@@ -7514,6 +10508,7 @@ impl tabled::Tabled for PatchedSavedViewRequest {
             "display_mode".into(),
             "display_fields".into(),
             "owner".into(),
+            "set_permissions".into(),
         ]
     }
 }
@@ -7536,7 +10531,7 @@ pub struct PatchedStoragePathRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for PatchedStoragePathRequest {
@@ -7626,7 +10621,7 @@ pub struct PatchedTagRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent: Option<i64>,
 }
@@ -7906,6 +10901,18 @@ pub struct PatchedWorkflowActionRequest {
     pub email: Option<WorkflowActionEmailRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook: Option<WorkflowActionWebhookRequest>,
+    #[doc = "Passwords to try when removing PDF protection. Separate with commas or new lines."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub passwords: Option<serde_json::Value>,
+    #[doc = "Which of the AI-suggested fields to apply to the document."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_suggestion_fields: Option<serde_json::Value>,
+    #[doc = "Create suggested tags, correspondents, document types and storage paths that do not already exist instead of skipping them."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_create_missing: Option<bool>,
+    #[doc = "Apply suggestions even if the document already has a value for that field. Tags are always added to, never replaced."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_overwrite_existing: Option<bool>,
 }
 
 impl std::fmt::Display for PatchedWorkflowActionRequest {
@@ -7920,7 +10927,7 @@ impl std::fmt::Display for PatchedWorkflowActionRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PatchedWorkflowActionRequest {
-    const LENGTH: usize = 33;
+    const LENGTH: usize = 37;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -8088,6 +11095,26 @@ impl tabled::Tabled for PatchedWorkflowActionRequest {
             } else {
                 String::new().into()
             },
+            if let Some(passwords) = &self.passwords {
+                format!("{passwords:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_suggestion_fields) = &self.ai_suggestion_fields {
+                format!("{ai_suggestion_fields:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_create_missing) = &self.ai_create_missing {
+                format!("{ai_create_missing:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_overwrite_existing) = &self.ai_overwrite_existing {
+                format!("{ai_overwrite_existing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -8126,6 +11153,10 @@ impl tabled::Tabled for PatchedWorkflowActionRequest {
             "remove_change_groups".into(),
             "email".into(),
             "webhook".into(),
+            "passwords".into(),
+            "ai_suggestion_fields".into(),
+            "ai_create_missing".into(),
+            "ai_overwrite_existing".into(),
         ]
     }
 }
@@ -8236,9 +11267,15 @@ pub struct PatchedWorkflowTriggerRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_custom_field_query: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_correspondents: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_correspondents: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -8275,7 +11312,7 @@ impl std::fmt::Display for PatchedWorkflowTriggerRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PatchedWorkflowTriggerRequest {
-    const LENGTH: usize = 24;
+    const LENGTH: usize = 27;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -8339,13 +11376,28 @@ impl tabled::Tabled for PatchedWorkflowTriggerRequest {
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_correspondents) = &self.filter_has_any_correspondents {
+                format!("{filter_has_any_correspondents:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_correspondents) = &self.filter_has_not_correspondents {
                 format!("{filter_has_not_correspondents:?}").into()
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_document_types) = &self.filter_has_any_document_types {
+                format!("{filter_has_any_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_document_types) = &self.filter_has_not_document_types {
                 format!("{filter_has_not_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(filter_has_any_storage_paths) = &self.filter_has_any_storage_paths {
+                format!("{filter_has_any_storage_paths:?}").into()
             } else {
                 String::new().into()
             },
@@ -8412,8 +11464,11 @@ impl tabled::Tabled for PatchedWorkflowTriggerRequest {
             "filter_has_all_tags".into(),
             "filter_has_not_tags".into(),
             "filter_custom_field_query".into(),
+            "filter_has_any_correspondents".into(),
             "filter_has_not_correspondents".into(),
+            "filter_has_any_document_types".into(),
             "filter_has_not_document_types".into(),
+            "filter_has_any_storage_paths".into(),
             "filter_has_not_storage_paths".into(),
             "filter_has_correspondent".into(),
             "filter_has_document_type".into(),
@@ -8424,6 +11479,52 @@ impl tabled::Tabled for PatchedWorkflowTriggerRequest {
             "schedule_date_field".into(),
             "schedule_date_custom_field".into(),
         ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PdfEditOperationRequest {
+    pub page: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rotate: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub doc: Option<i64>,
+}
+
+impl std::fmt::Display for PdfEditOperationRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PdfEditOperationRequest {
+    const LENGTH: usize = 3;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.page).into(),
+            if let Some(rotate) = &self.rotate {
+                format!("{rotate:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(doc) = &self.doc {
+                format!("{doc:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["page".into(), "rotate".into(), "doc".into()]
     }
 }
 
@@ -8452,6 +11553,94 @@ pub enum PdfLayoutEnum {
     HtmlOnly = 3,
     #[doc = "Text only"]
     TextOnly = 4,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PermissionSet {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub users: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<Vec<i64>>,
+}
+
+impl std::fmt::Display for PermissionSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PermissionSet {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(users) = &self.users {
+                format!("{users:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(groups) = &self.groups {
+                format!("{groups:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["users".into(), "groups".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PermissionSetRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub users: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<Vec<i64>>,
+}
+
+impl std::fmt::Display for PermissionSetRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PermissionSetRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(users) = &self.users {
+                format!("{users:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(groups) = &self.groups {
+                format!("{groups:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["users".into(), "groups".into()]
+    }
 }
 
 #[derive(
@@ -8631,41 +11820,6 @@ impl tabled::Tabled for ProcessedMail {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
-pub struct ProcessedMailRequest {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub owner: Option<i64>,
-}
-
-impl std::fmt::Display for ProcessedMailRequest {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
-        write!(
-            f,
-            "{}",
-            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
-        )
-    }
-}
-
-#[cfg(feature = "tabled")]
-impl tabled::Tabled for ProcessedMailRequest {
-    const LENGTH: usize = 1;
-    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![if let Some(owner) = &self.owner {
-            format!("{owner:?}").into()
-        } else {
-            String::new().into()
-        }]
-    }
-
-    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["owner".into()]
-    }
-}
-
-#[derive(
-    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
-)]
-#[allow(non_snake_case)]
 pub struct Profile {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
@@ -8737,7 +11891,499 @@ impl tabled::Tabled for Profile {
     }
 }
 
-#[doc = "* `0` - title contains\n* `1` - content contains\n* `2` - ASN is\n* `3` - correspondent is\n* `4` - document type is\n* `5` - is in inbox\n* `6` - has tag\n* `7` - has any tag\n* `8` - created before\n* `9` - created after\n* `10` - created year is\n* `11` - created month is\n* `12` - created day is\n* `13` - added before\n* `14` - added after\n* `15` - modified before\n* `16` - modified after\n* `17` - does not have tag\n* `18` - does not have ASN\n* `19` - title or content contains\n* `20` - fulltext query\n* `21` - more like this\n* `22` - has tags in\n* `23` - ASN greater than\n* `24` - ASN less than\n* `25` - storage path is\n* `26` - has correspondent in\n* `27` - does not have correspondent in\n* `28` - has document type in\n* `29` - does not have document type in\n* `30` - has storage path in\n* `31` - does not have storage path in\n* `32` - owner is\n* `33` - has owner in\n* `34` - does not have owner\n* `35` - does not have owner in\n* `36` - has custom field value\n* `37` - is shared by me\n* `38` - has custom fields\n* `39` - has custom field in\n* `40` - does not have custom field in\n* `41` - does not have custom field\n* `42` - custom fields query\n* `43` - created to\n* `44` - created from\n* `45` - added to\n* `46` - added from\n* `47` - mime type is"]
+#[doc = "* `no_template` - no_template"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+#[derive(Default)]
+pub enum ReasonEnum {
+    #[serde(rename = "no_template")]
+    #[display("no_template")]
+    #[default]
+    NoTemplate,
+}
+
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RebuildBundleError {
+    pub detail: String,
+}
+
+impl std::fmt::Display for RebuildBundleError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RebuildBundleError {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.detail.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["detail".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ReleaseNotes {
+    pub version: String,
+    #[doc = "GitHub release objects"]
+    pub releases: Vec<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default)]
+    pub stars: Option<i64>,
+}
+
+impl std::fmt::Display for ReleaseNotes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ReleaseNotes {
+    const LENGTH: usize = 3;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.version.clone().into(),
+            format!("{:?}", self.releases).into(),
+            format!("{:?}", self.stars).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["version".into(), "releases".into(), "stars".into()]
+    }
+}
+
+#[doc = "* `azureai` - Azure AI Document Intelligence"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum RemoteOcrEngineEnum {
+    #[serde(rename = "azureai")]
+    #[display("azureai")]
+    Azureai,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[doc = "* `always` - All supported documents\n* `workflow_only` - Only when a workflow enables it"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum RemoteOcrModeEnum {
+    #[serde(rename = "always")]
+    #[display("always")]
+    Always,
+    #[serde(rename = "workflow_only")]
+    #[display("workflow_only")]
+    WorkflowOnly,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RemoteVersion {
+    pub version: String,
+    pub update_available: bool,
+}
+
+impl std::fmt::Display for RemoteVersion {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RemoteVersion {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.version.clone().into(),
+            format!("{:?}", self.update_available).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["version".into(), "update_available".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RemovePasswordDocumentsRequest {
+    pub documents: Vec<i64>,
+    pub password: String,
+    #[serde(default)]
+    pub update_document: bool,
+    #[serde(default)]
+    pub delete_original: bool,
+    #[serde(default)]
+    pub include_metadata: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_mode: Option<String>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for RemovePasswordDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RemovePasswordDocumentsRequest {
+    const LENGTH: usize = 7;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.documents).into(),
+            self.password.clone().into(),
+            format!("{:?}", self.update_document).into(),
+            format!("{:?}", self.delete_original).into(),
+            format!("{:?}", self.include_metadata).into(),
+            if let Some(source_mode) = &self.source_mode {
+                format!("{source_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "password".into(),
+            "update_document".into(),
+            "delete_original".into(),
+            "include_metadata".into(),
+            "source_mode".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RemovePasswordDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for RemovePasswordDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RemovePasswordDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ReprocessDocumentsRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub remote_ocr: bool,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for ReprocessDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ReprocessDocumentsRequest {
+    const LENGTH: usize = 6;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.remote_ocr).into(),
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
+            "remote_ocr".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ReprocessDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for ReprocessDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ReprocessDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
+#[doc = "* `OK` - OK\n* `skipped` - skipped"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ResultEnum {
+    #[serde(rename = "OK")]
+    #[display("OK")]
+    Ok,
+    #[serde(rename = "skipped")]
+    #[display("skipped")]
+    Skipped,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RotateDocumentsRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
+    pub degrees: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_mode: Option<String>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for RotateDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RotateDocumentsRequest {
+    const LENGTH: usize = 7;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.degrees).into(),
+            if let Some(source_mode) = &self.source_mode {
+                format!("{source_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
+            "degrees".into(),
+            "source_mode".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RotateDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for RotateDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RotateDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
+#[doc = "* `0` - title contains\n* `1` - content contains\n* `2` - ASN is\n* `3` - correspondent is\n* `4` - document type is\n* `5` - is in inbox\n* `6` - has tag\n* `7` - has any tag\n* `8` - created before\n* `9` - created after\n* `10` - created year is\n* `11` - created month is\n* `12` - created day is\n* `13` - added before\n* `14` - added after\n* `15` - modified before\n* `16` - modified after\n* `17` - does not have tag\n* `18` - does not have ASN\n* `19` - title or content contains\n* `20` - fulltext query\n* `21` - more like this\n* `22` - has tags in\n* `23` - ASN greater than\n* `24` - ASN less than\n* `25` - storage path is\n* `26` - has correspondent in\n* `27` - does not have correspondent in\n* `28` - has document type in\n* `29` - does not have document type in\n* `30` - has storage path in\n* `31` - does not have storage path in\n* `32` - owner is\n* `33` - has owner in\n* `34` - does not have owner\n* `35` - does not have owner in\n* `36` - has custom field value\n* `37` - is shared by me\n* `38` - has custom fields\n* `39` - has custom field in\n* `40` - does not have custom field in\n* `41` - does not have custom field\n* `42` - custom fields query\n* `43` - created to\n* `44` - created from\n* `45` - added to\n* `46` - added from\n* `47` - mime type is\n* `48` - simple title search\n* `49` - simple text search\n* `50` - has duplicates"]
 #[derive(
     serde_repr :: Serialize_repr,
     serde_repr :: Deserialize_repr,
@@ -8848,6 +12494,284 @@ pub enum RuleTypeEnum {
     AddedFrom = 46,
     #[doc = "mime type is"]
     MimeTypeIs = 47,
+    #[doc = "simple title search"]
+    SimpleTitleSearch = 48,
+    #[doc = "simple text search"]
+    SimpleTextSearch = 49,
+    #[doc = "has duplicates"]
+    HasDuplicates = 50,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunTask {
+    pub task_id: String,
+}
+
+impl std::fmt::Display for RunTask {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunTask {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunTaskError {
+    pub error: String,
+}
+
+impl std::fmt::Display for RunTaskError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunTaskError {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.error.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["error".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunTaskRequest {
+    pub task_type: TaskTypeEnum,
+}
+
+impl std::fmt::Display for RunTaskRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunTaskRequest {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![format!("{:?}", self.task_type).into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["task_type".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunZoneOcrDocumentsRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub template: Option<i64>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for RunZoneOcrDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunZoneOcrDocumentsRequest {
+    const LENGTH: usize = 6;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(template) = &self.template {
+                format!("{template:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
+            "template".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunZoneOcrDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for RunZoneOcrDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunZoneOcrDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunZoneOcrRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub template: Option<i64>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for RunZoneOcrRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunZoneOcrRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(template) = &self.template {
+                format!("{template:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["template".into(), "from_webui".into()]
+    }
+}
+
+#[doc = "The response of queueing zone OCR on one document."]
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunZoneOcrResponse {
+    #[doc = "OK when the run was queued, skipped when it was not.\n\n* `OK` - OK\n* `skipped` - skipped"]
+    pub result: ResultEnum,
+    #[doc = "The queued task. Absent when the run was skipped."]
+    pub task_id: String,
+    #[doc = "Present only when the run was skipped.\n\n* `no_template` - no_template"]
+    pub reason: ReasonEnum,
+}
+
+impl std::fmt::Display for RunZoneOcrResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunZoneOcrResponse {
+    const LENGTH: usize = 3;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.result).into(),
+            self.task_id.clone().into(),
+            format!("{:?}", self.reason).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into(), "reason".into()]
+    }
 }
 
 #[derive(
@@ -8890,11 +12814,56 @@ impl tabled::Tabled for SanityCheck {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct SavedViewPermissions {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub change: Option<Change>,
+}
+
+impl std::fmt::Display for SavedViewPermissions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for SavedViewPermissions {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(view) = &self.view {
+                format!("{view:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(change) = &self.change {
+                format!("{change:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["view".into(), "change".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct SavedView {
     pub id: i64,
     pub name: String,
-    pub show_on_dashboard: bool,
-    pub show_in_sidebar: bool,
+    #[doc = "* `archive` - Archive\n* `bank` - Bank\n* `basket` - Basket\n* `bell` - Bell\n* `bookmark` - Bookmark\n* `boxes` - Boxes\n* `briefcase` - Briefcase\n* `building` - Building\n* `calculator` - Calculator\n* `calendar` - Calendar\n* `camera` - Camera\n* `card-checklist` - Checklist\n* `cash` - Cash\n* `chat-left-text` - Chat\n* `check-circle` - Check\n* `clipboard` - Clipboard\n* `clock-history` - Clock\n* `credit-card` - Credit card\n* `download` - Download\n* `envelope` - Envelope\n* `exclamation-triangle` - Warning\n* `file-earmark` - File\n* `file-earmark-check` - Checked file\n* `file-earmark-lock` - Locked file\n* `file-earmark-medical` - Medical file\n* `file-earmark-person` - Person file\n* `file-earmark-spreadsheet` - Spreadsheet\n* `file-text` - Text file\n* `files` - Files\n* `folder` - Folder\n* `funnel` - Filter\n* `gear` - Gear\n* `globe2` - Globe\n* `hash` - Hash\n* `heart` - Heart\n* `house` - House\n* `inbox` - Inbox\n* `journals` - Journals\n* `list-task` - Task list\n* `newspaper` - Newspaper\n* `paperclip` - Attachment\n* `people` - People\n* `person` - Person\n* `printer` - Printer\n* `receipt` - Receipt\n* `safe` - Safe\n* `search` - Search\n* `send` - Send\n* `shop` - Shop\n* `stack` - Stack\n* `stars` - Stars\n* `tag` - Tag\n* `tags` - Tags\n* `telephone` - Telephone\n* `truck` - Truck\n* `upc-scan` - Barcode\n* `wallet2` - Wallet"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<IconEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sort_field: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -8905,9 +12874,10 @@ pub struct SavedView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_mode: Option<DisplayMode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub display_fields: Option<serde_json::Value>,
+    pub display_fields: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
+    pub permissions: SavedViewPermissions,
     pub user_can_change: bool,
 }
 
@@ -8928,8 +12898,11 @@ impl tabled::Tabled for SavedView {
         vec![
             format!("{:?}", self.id).into(),
             self.name.clone().into(),
-            format!("{:?}", self.show_on_dashboard).into(),
-            format!("{:?}", self.show_in_sidebar).into(),
+            if let Some(icon) = &self.icon {
+                format!("{icon:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(sort_field) = &self.sort_field {
                 format!("{sort_field:?}").into()
             } else {
@@ -8961,6 +12934,7 @@ impl tabled::Tabled for SavedView {
             } else {
                 String::new().into()
             },
+            format!("{:?}", self.permissions).into(),
             format!("{:?}", self.user_can_change).into(),
         ]
     }
@@ -8969,8 +12943,7 @@ impl tabled::Tabled for SavedView {
         vec![
             "id".into(),
             "name".into(),
-            "show_on_dashboard".into(),
-            "show_in_sidebar".into(),
+            "icon".into(),
             "sort_field".into(),
             "sort_reverse".into(),
             "filter_rules".into(),
@@ -8978,6 +12951,7 @@ impl tabled::Tabled for SavedView {
             "display_mode".into(),
             "display_fields".into(),
             "owner".into(),
+            "permissions".into(),
             "user_can_change".into(),
         ]
     }
@@ -9067,8 +13041,9 @@ impl tabled::Tabled for SavedViewFilterRuleRequest {
 #[allow(non_snake_case)]
 pub struct SavedViewRequest {
     pub name: String,
-    pub show_on_dashboard: bool,
-    pub show_in_sidebar: bool,
+    #[doc = "* `archive` - Archive\n* `bank` - Bank\n* `basket` - Basket\n* `bell` - Bell\n* `bookmark` - Bookmark\n* `boxes` - Boxes\n* `briefcase` - Briefcase\n* `building` - Building\n* `calculator` - Calculator\n* `calendar` - Calendar\n* `camera` - Camera\n* `card-checklist` - Checklist\n* `cash` - Cash\n* `chat-left-text` - Chat\n* `check-circle` - Check\n* `clipboard` - Clipboard\n* `clock-history` - Clock\n* `credit-card` - Credit card\n* `download` - Download\n* `envelope` - Envelope\n* `exclamation-triangle` - Warning\n* `file-earmark` - File\n* `file-earmark-check` - Checked file\n* `file-earmark-lock` - Locked file\n* `file-earmark-medical` - Medical file\n* `file-earmark-person` - Person file\n* `file-earmark-spreadsheet` - Spreadsheet\n* `file-text` - Text file\n* `files` - Files\n* `folder` - Folder\n* `funnel` - Filter\n* `gear` - Gear\n* `globe2` - Globe\n* `hash` - Hash\n* `heart` - Heart\n* `house` - House\n* `inbox` - Inbox\n* `journals` - Journals\n* `list-task` - Task list\n* `newspaper` - Newspaper\n* `paperclip` - Attachment\n* `people` - People\n* `person` - Person\n* `printer` - Printer\n* `receipt` - Receipt\n* `safe` - Safe\n* `search` - Search\n* `send` - Send\n* `shop` - Shop\n* `stack` - Stack\n* `stars` - Stars\n* `tag` - Tag\n* `tags` - Tags\n* `telephone` - Telephone\n* `truck` - Truck\n* `upc-scan` - Barcode\n* `wallet2` - Wallet"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<IconEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sort_field: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -9079,9 +13054,11 @@ pub struct SavedViewRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_mode: Option<DisplayMode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub display_fields: Option<serde_json::Value>,
+    pub display_fields: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for SavedViewRequest {
@@ -9100,8 +13077,11 @@ impl tabled::Tabled for SavedViewRequest {
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             self.name.clone().into(),
-            format!("{:?}", self.show_on_dashboard).into(),
-            format!("{:?}", self.show_in_sidebar).into(),
+            if let Some(icon) = &self.icon {
+                format!("{icon:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(sort_field) = &self.sort_field {
                 format!("{sort_field:?}").into()
             } else {
@@ -9133,14 +13113,18 @@ impl tabled::Tabled for SavedViewRequest {
             } else {
                 String::new().into()
             },
+            if let Some(set_permissions) = &self.set_permissions {
+                format!("{set_permissions:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             "name".into(),
-            "show_on_dashboard".into(),
-            "show_in_sidebar".into(),
+            "icon".into(),
             "sort_field".into(),
             "sort_reverse".into(),
             "filter_rules".into(),
@@ -9148,6 +13132,7 @@ impl tabled::Tabled for SavedViewRequest {
             "display_mode".into(),
             "display_fields".into(),
             "owner".into(),
+            "set_permissions".into(),
         ]
     }
 }
@@ -9301,6 +13286,94 @@ impl tabled::Tabled for SelectionData {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct SetPermissions {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub view: Option<PermissionSet>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub change: Option<PermissionSet>,
+}
+
+impl std::fmt::Display for SetPermissions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for SetPermissions {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(view) = &self.view {
+                format!("{view:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(change) = &self.change {
+                format!("{change:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["view".into(), "change".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct SetPermissionsRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub view: Option<PermissionSetRequest>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub change: Option<PermissionSetRequest>,
+}
+
+impl std::fmt::Display for SetPermissionsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for SetPermissionsRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(view) = &self.view {
+                format!("{view:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(change) = &self.change {
+                format!("{change:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["view".into(), "change".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct ShareLink {
     pub id: i64,
     pub created: chrono::DateTime<chrono::Utc>,
@@ -9309,6 +13382,7 @@ pub struct ShareLink {
     pub slug: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub document: Option<i64>,
+    pub document_title: String,
     #[doc = "* `archive` - Archive\n* `original` - Original"]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file_version: Option<FileVersionEnum>,
@@ -9326,7 +13400,7 @@ impl std::fmt::Display for ShareLink {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for ShareLink {
-    const LENGTH: usize = 6;
+    const LENGTH: usize = 7;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.id).into(),
@@ -9342,6 +13416,7 @@ impl tabled::Tabled for ShareLink {
             } else {
                 String::new().into()
             },
+            self.document_title.clone().into(),
             if let Some(file_version) = &self.file_version {
                 format!("{file_version:?}").into()
             } else {
@@ -9357,9 +13432,164 @@ impl tabled::Tabled for ShareLink {
             "expiration".into(),
             "slug".into(),
             "document".into(),
+            "document_title".into(),
             "file_version".into(),
         ]
     }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ShareLinkBundle {
+    pub id: i64,
+    pub created: chrono::DateTime<chrono::Utc>,
+    #[serde(default)]
+    pub expiration: Option<chrono::DateTime<chrono::Utc>>,
+    pub slug: String,
+    #[doc = "* `archive` - Archive\n* `original` - Original"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_version: Option<FileVersionEnum>,
+    pub status: ShareLinkBundleStatusEnum,
+    #[serde(default)]
+    pub size_bytes: Option<i64>,
+    #[serde(default)]
+    pub last_error: Option<serde_json::Value>,
+    #[serde(default)]
+    pub built_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub documents: Vec<i64>,
+    pub document_count: i64,
+}
+
+impl std::fmt::Display for ShareLinkBundle {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ShareLinkBundle {
+    const LENGTH: usize = 11;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            format!("{:?}", self.created).into(),
+            format!("{:?}", self.expiration).into(),
+            self.slug.clone().into(),
+            if let Some(file_version) = &self.file_version {
+                format!("{file_version:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.status).into(),
+            format!("{:?}", self.size_bytes).into(),
+            format!("{:?}", self.last_error).into(),
+            format!("{:?}", self.built_at).into(),
+            format!("{:?}", self.documents).into(),
+            format!("{:?}", self.document_count).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "created".into(),
+            "expiration".into(),
+            "slug".into(),
+            "file_version".into(),
+            "status".into(),
+            "size_bytes".into(),
+            "last_error".into(),
+            "built_at".into(),
+            "documents".into(),
+            "document_count".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ShareLinkBundleRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expiration_days: Option<i64>,
+    #[doc = "* `archive` - Archive\n* `original` - Original"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_version: Option<FileVersionEnum>,
+    pub document_ids: Vec<i64>,
+}
+
+impl std::fmt::Display for ShareLinkBundleRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ShareLinkBundleRequest {
+    const LENGTH: usize = 3;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(expiration_days) = &self.expiration_days {
+                format!("{expiration_days:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(file_version) = &self.file_version {
+                format!("{file_version:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.document_ids).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "expiration_days".into(),
+            "file_version".into(),
+            "document_ids".into(),
+        ]
+    }
+}
+
+#[doc = "* `pending` - Pending\n* `processing` - Processing\n* `ready` - Ready\n* `failed` - Failed"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ShareLinkBundleStatusEnum {
+    #[serde(rename = "pending")]
+    #[display("pending")]
+    Pending,
+    #[serde(rename = "processing")]
+    #[display("processing")]
+    Processing,
+    #[serde(rename = "ready")]
+    #[display("ready")]
+    Ready,
+    #[serde(rename = "failed")]
+    #[display("failed")]
+    Failed,
 }
 
 #[derive(
@@ -9418,35 +13648,6 @@ impl tabled::Tabled for ShareLinkRequest {
     }
 }
 
-#[doc = "* `never` - never\n* `with_text` - with_text\n* `always` - always"]
-#[derive(
-    serde :: Serialize,
-    serde :: Deserialize,
-    PartialEq,
-    Hash,
-    Debug,
-    Clone,
-    schemars :: JsonSchema,
-    parse_display :: FromStr,
-    parse_display :: Display,
-)]
-#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
-#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum SkipArchiveFileEnum {
-    #[serde(rename = "never")]
-    #[display("never")]
-    Never,
-    #[serde(rename = "with_text")]
-    #[display("with_text")]
-    WithText,
-    #[serde(rename = "always")]
-    #[display("always")]
-    Always,
-    #[serde(rename = "")]
-    #[display("")]
-    Empty,
-}
-
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
@@ -9480,6 +13681,37 @@ impl tabled::Tabled for SocialAccount {
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["id".into(), "provider".into(), "name".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct SocialAccountProvider {
+    pub name: String,
+    pub login_url: String,
+}
+
+impl std::fmt::Display for SocialAccountProvider {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for SocialAccountProvider {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.name.clone().into(), self.login_url.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["name".into(), "login_url".into()]
     }
 }
 
@@ -9538,42 +13770,72 @@ pub enum SourcesEnum {
     WebUI = 4,
 }
 
-#[doc = "* `FAILURE` - FAILURE\n* `PENDING` - PENDING\n* `RECEIVED` - RECEIVED\n* `RETRY` - RETRY\n* `REVOKED` - REVOKED\n* `STARTED` - STARTED\n* `SUCCESS` - SUCCESS"]
 #[derive(
-    serde :: Serialize,
-    serde :: Deserialize,
-    PartialEq,
-    Hash,
-    Debug,
-    Clone,
-    schemars :: JsonSchema,
-    parse_display :: FromStr,
-    parse_display :: Display,
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
-#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
-#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum StatusEnum {
-    #[serde(rename = "FAILURE")]
-    #[display("FAILURE")]
-    Failure,
-    #[serde(rename = "PENDING")]
-    #[display("PENDING")]
-    Pending,
-    #[serde(rename = "RECEIVED")]
-    #[display("RECEIVED")]
-    Received,
-    #[serde(rename = "RETRY")]
-    #[display("RETRY")]
-    Retry,
-    #[serde(rename = "REVOKED")]
-    #[display("REVOKED")]
-    Revoked,
-    #[serde(rename = "STARTED")]
-    #[display("STARTED")]
-    Started,
-    #[serde(rename = "SUCCESS")]
-    #[display("SUCCESS")]
-    Success,
+#[allow(non_snake_case)]
+pub struct Statistics {
+    pub documents_total: i64,
+    #[serde(default)]
+    pub documents_inbox: Option<i64>,
+    #[doc = "The first inbox tag, kept for backwards compatibility"]
+    #[serde(default)]
+    pub inbox_tag: Option<i64>,
+    #[serde(default)]
+    pub inbox_tags: Option<Vec<i64>>,
+    pub document_file_type_counts: Vec<MimeTypeCount>,
+    pub character_count: i64,
+    pub tag_count: i64,
+    pub correspondent_count: i64,
+    pub document_type_count: i64,
+    pub storage_path_count: i64,
+    pub current_asn: i64,
+}
+
+impl std::fmt::Display for Statistics {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for Statistics {
+    const LENGTH: usize = 11;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.documents_total).into(),
+            format!("{:?}", self.documents_inbox).into(),
+            format!("{:?}", self.inbox_tag).into(),
+            format!("{:?}", self.inbox_tags).into(),
+            format!("{:?}", self.document_file_type_counts).into(),
+            format!("{:?}", self.character_count).into(),
+            format!("{:?}", self.tag_count).into(),
+            format!("{:?}", self.correspondent_count).into(),
+            format!("{:?}", self.document_type_count).into(),
+            format!("{:?}", self.storage_path_count).into(),
+            format!("{:?}", self.current_asn).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents_total".into(),
+            "documents_inbox".into(),
+            "inbox_tag".into(),
+            "inbox_tags".into(),
+            "document_file_type_counts".into(),
+            "character_count".into(),
+            "tag_count".into(),
+            "correspondent_count".into(),
+            "document_type_count".into(),
+            "storage_path_count".into(),
+            "current_asn".into(),
+        ]
+    }
 }
 
 #[derive(
@@ -9741,7 +14003,7 @@ pub struct StoragePathRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for StoragePathRequest {
@@ -9799,6 +14061,40 @@ impl tabled::Tabled for StoragePathRequest {
             "owner".into(),
             "set_permissions".into(),
         ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct StoragePathTestRequest {
+    pub path: String,
+    pub document: i64,
+}
+
+impl std::fmt::Display for StoragePathTestRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for StoragePathTestRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.path.clone().into(),
+            format!("{:?}", self.document).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["path".into(), "document".into()]
     }
 }
 
@@ -10070,7 +14366,7 @@ pub struct TagRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent: Option<i64>,
 }
@@ -10149,7 +14445,7 @@ impl tabled::Tabled for TagRequest {
     }
 }
 
-#[doc = "* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `check_sanity` - Check Sanity\n* `index_optimize` - Index Optimize"]
+#[doc = "* `custom_field` - Custom field\n* `title` - Title\n* `asn` - Archive serial number\n* `created` - Date created"]
 #[derive(
     serde :: Serialize,
     serde :: Deserialize,
@@ -10163,19 +14459,315 @@ impl tabled::Tabled for TagRequest {
 )]
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum TaskNameEnum {
+pub enum TargetEnum {
+    #[serde(rename = "custom_field")]
+    #[display("custom_field")]
+    CustomField,
+    #[serde(rename = "title")]
+    #[display("title")]
+    Title,
+    #[serde(rename = "asn")]
+    #[display("asn")]
+    Asn,
+    #[serde(rename = "created")]
+    #[display("created")]
+    Created,
+}
+
+#[doc = "Task serializer for API v10+ using new field names."]
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct TaskSerializer0 {
+    pub id: i64,
+    #[doc = "Celery task ID"]
+    pub task_id: String,
+    #[doc = "The kind of work being performed\n\n* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `sanity_check` - Sanity Check\n* `index_optimize` - Index Optimize\n* `mail_fetch` - Mail Fetch\n* `llm_index` - LLM Index\n* `empty_trash` - Empty Trash\n* `check_workflows` - Check Workflows\n* `bulk_update` - Bulk Update\n* `reprocess_document` - Reprocess Document\n* `build_share_link` - Build Share Link\n* `bulk_delete` - Bulk Delete\n* `apply_ai_suggestions` - Apply AI Suggestions"]
+    pub task_type: TaskTypeEnum,
+    pub task_type_display: String,
+    #[doc = "What initiated this task\n\n* `scheduled` - Scheduled\n* `web_ui` - Web UI\n* `api_upload` - API Upload\n* `folder_consume` - Folder Consume\n* `email_consume` - Email Consume\n* `system` - System\n* `manual` - Manual"]
+    pub trigger_source: TriggerSourceEnum,
+    pub trigger_source_display: String,
+    pub status: TaskSerializer0StatusEnum,
+    pub status_display: String,
+    pub date_created: chrono::DateTime<chrono::Utc>,
+    #[serde(default)]
+    pub date_started: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(default)]
+    pub date_done: Option<chrono::DateTime<chrono::Utc>>,
+    #[doc = "Elapsed time from start to completion"]
+    #[serde(default)]
+    pub duration_seconds: Option<f64>,
+    #[doc = "Time from task creation to worker pickup"]
+    #[serde(default)]
+    pub wait_time_seconds: Option<f64>,
+    #[doc = "Structured input parameters for the task"]
+    pub input_data: serde_json::Value,
+    #[doc = "Structured result data from task execution"]
+    #[serde(default)]
+    pub result_data: Option<serde_json::Value>,
+    pub related_document_ids: Vec<i64>,
+    pub acknowledged: bool,
+    #[serde(default)]
+    pub owner: Option<i64>,
+}
+
+impl std::fmt::Display for TaskSerializer0 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for TaskSerializer0 {
+    const LENGTH: usize = 18;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            self.task_id.clone().into(),
+            format!("{:?}", self.task_type).into(),
+            self.task_type_display.clone().into(),
+            format!("{:?}", self.trigger_source).into(),
+            self.trigger_source_display.clone().into(),
+            format!("{:?}", self.status).into(),
+            self.status_display.clone().into(),
+            format!("{:?}", self.date_created).into(),
+            format!("{:?}", self.date_started).into(),
+            format!("{:?}", self.date_done).into(),
+            format!("{:?}", self.duration_seconds).into(),
+            format!("{:?}", self.wait_time_seconds).into(),
+            format!("{:?}", self.input_data).into(),
+            format!("{:?}", self.result_data).into(),
+            format!("{:?}", self.related_document_ids).into(),
+            format!("{:?}", self.acknowledged).into(),
+            format!("{:?}", self.owner).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "task_id".into(),
+            "task_type".into(),
+            "task_type_display".into(),
+            "trigger_source".into(),
+            "trigger_source_display".into(),
+            "status".into(),
+            "status_display".into(),
+            "date_created".into(),
+            "date_started".into(),
+            "date_done".into(),
+            "duration_seconds".into(),
+            "wait_time_seconds".into(),
+            "input_data".into(),
+            "result_data".into(),
+            "related_document_ids".into(),
+            "acknowledged".into(),
+            "owner".into(),
+        ]
+    }
+}
+
+#[doc = "* `pending` - Pending\n* `started` - Started\n* `success` - Success\n* `failure` - Failure\n* `revoked` - Revoked"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum TaskSerializer0StatusEnum {
+    #[serde(rename = "pending")]
+    #[display("pending")]
+    Pending,
+    #[serde(rename = "started")]
+    #[display("started")]
+    Started,
+    #[serde(rename = "success")]
+    #[display("success")]
+    Success,
+    #[serde(rename = "failure")]
+    #[display("failure")]
+    Failure,
+    #[serde(rename = "revoked")]
+    #[display("revoked")]
+    Revoked,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct TaskStatusCounts {
+    pub all: i64,
+    pub needs_attention: i64,
+    pub in_progress: i64,
+    pub completed: i64,
+}
+
+impl std::fmt::Display for TaskStatusCounts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for TaskStatusCounts {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.all).into(),
+            format!("{:?}", self.needs_attention).into(),
+            format!("{:?}", self.in_progress).into(),
+            format!("{:?}", self.completed).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "all".into(),
+            "needs_attention".into(),
+            "in_progress".into(),
+            "completed".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct TaskSummary {
+    pub task_type: String,
+    pub total_count: i64,
+    pub pending_count: i64,
+    pub success_count: i64,
+    pub failure_count: i64,
+    #[serde(default)]
+    pub avg_duration_seconds: Option<f64>,
+    #[serde(default)]
+    pub avg_wait_time_seconds: Option<f64>,
+    #[serde(default)]
+    pub last_run: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(default)]
+    pub last_success: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(default)]
+    pub last_failure: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+impl std::fmt::Display for TaskSummary {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for TaskSummary {
+    const LENGTH: usize = 10;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.task_type.clone().into(),
+            format!("{:?}", self.total_count).into(),
+            format!("{:?}", self.pending_count).into(),
+            format!("{:?}", self.success_count).into(),
+            format!("{:?}", self.failure_count).into(),
+            format!("{:?}", self.avg_duration_seconds).into(),
+            format!("{:?}", self.avg_wait_time_seconds).into(),
+            format!("{:?}", self.last_run).into(),
+            format!("{:?}", self.last_success).into(),
+            format!("{:?}", self.last_failure).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "task_type".into(),
+            "total_count".into(),
+            "pending_count".into(),
+            "success_count".into(),
+            "failure_count".into(),
+            "avg_duration_seconds".into(),
+            "avg_wait_time_seconds".into(),
+            "last_run".into(),
+            "last_success".into(),
+            "last_failure".into(),
+        ]
+    }
+}
+
+#[doc = "* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `sanity_check` - Sanity Check\n* `index_optimize` - Index Optimize\n* `mail_fetch` - Mail Fetch\n* `llm_index` - LLM Index\n* `empty_trash` - Empty Trash\n* `check_workflows` - Check Workflows\n* `bulk_update` - Bulk Update\n* `reprocess_document` - Reprocess Document\n* `build_share_link` - Build Share Link\n* `bulk_delete` - Bulk Delete\n* `apply_ai_suggestions` - Apply AI Suggestions"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum TaskTypeEnum {
     #[serde(rename = "consume_file")]
     #[display("consume_file")]
     ConsumeFile,
     #[serde(rename = "train_classifier")]
     #[display("train_classifier")]
     TrainClassifier,
-    #[serde(rename = "check_sanity")]
-    #[display("check_sanity")]
-    CheckSanity,
+    #[serde(rename = "sanity_check")]
+    #[display("sanity_check")]
+    SanityCheck,
     #[serde(rename = "index_optimize")]
     #[display("index_optimize")]
     IndexOptimize,
+    #[serde(rename = "mail_fetch")]
+    #[display("mail_fetch")]
+    MailFetch,
+    #[serde(rename = "llm_index")]
+    #[display("llm_index")]
+    LlmIndex,
+    #[serde(rename = "empty_trash")]
+    #[display("empty_trash")]
+    EmptyTrash,
+    #[serde(rename = "check_workflows")]
+    #[display("check_workflows")]
+    CheckWorkflows,
+    #[serde(rename = "bulk_update")]
+    #[display("bulk_update")]
+    BulkUpdate,
+    #[serde(rename = "reprocess_document")]
+    #[display("reprocess_document")]
+    ReprocessDocument,
+    #[serde(rename = "build_share_link")]
+    #[display("build_share_link")]
+    BuildShareLink,
+    #[serde(rename = "bulk_delete")]
+    #[display("bulk_delete")]
+    BulkDelete,
+    #[serde(rename = "apply_ai_suggestions")]
+    #[display("apply_ai_suggestions")]
+    ApplyAiSuggestions,
 }
 
 #[derive(
@@ -10187,6 +14779,7 @@ pub struct Tasks {
     pub redis_status: String,
     pub redis_error: String,
     pub celery_status: String,
+    pub summary: TasksSummaryOverview,
 }
 
 impl std::fmt::Display for Tasks {
@@ -10201,13 +14794,14 @@ impl std::fmt::Display for Tasks {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for Tasks {
-    const LENGTH: usize = 4;
+    const LENGTH: usize = 5;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             self.redis_url.clone().into(),
             self.redis_status.clone().into(),
             self.redis_error.clone().into(),
             self.celery_status.clone().into(),
+            format!("{:?}", self.summary).into(),
         ]
     }
 
@@ -10217,78 +14811,69 @@ impl tabled::Tabled for Tasks {
             "redis_status".into(),
             "redis_error".into(),
             "celery_status".into(),
+            "summary".into(),
         ]
     }
-}
-
-#[doc = "Name of the task that was run\n\n* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `check_sanity` - Check Sanity\n* `index_optimize` - Index Optimize"]
-#[derive(
-    serde :: Serialize,
-    serde :: Deserialize,
-    PartialEq,
-    Hash,
-    Debug,
-    Clone,
-    schemars :: JsonSchema,
-    parse_display :: FromStr,
-    parse_display :: Display,
-)]
-#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
-#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum TaskName {
-    #[serde(rename = "consume_file")]
-    #[display("consume_file")]
-    ConsumeFile,
-    #[serde(rename = "train_classifier")]
-    #[display("train_classifier")]
-    TrainClassifier,
-    #[serde(rename = "check_sanity")]
-    #[display("check_sanity")]
-    CheckSanity,
-    #[serde(rename = "index_optimize")]
-    #[display("index_optimize")]
-    IndexOptimize,
 }
 
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
-pub struct TasksView {
-    pub id: i64,
-    #[doc = "Celery ID for the Task that was run"]
-    pub task_id: String,
-    #[doc = "Name of the task that was run\n\n* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `check_sanity` - Check Sanity\n* `index_optimize` - Index Optimize"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub task_name: Option<TaskName>,
-    #[doc = "Name of the file which the Task was run for"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub task_file_name: Option<String>,
-    #[doc = "Datetime field when the task result was created in UTC"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_created: Option<chrono::DateTime<chrono::Utc>>,
-    #[doc = "Datetime field when the task was completed in UTC"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_done: Option<chrono::DateTime<chrono::Utc>>,
-    #[doc = "The type of task that was run\n\n* `auto_task` - Auto Task\n* `scheduled_task` - Scheduled Task\n* `manual_task` - Manual Task"]
-    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
-    pub type_: Option<TasksViewTypeEnum>,
-    #[doc = "Current state of the task being run\n\n* `FAILURE` - FAILURE\n* `PENDING` - PENDING\n* `RECEIVED` - RECEIVED\n* `RETRY` - RETRY\n* `REVOKED` - REVOKED\n* `STARTED` - STARTED\n* `SUCCESS` - SUCCESS"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub status: Option<StatusEnum>,
-    #[doc = "The data returned by the task"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub result: Option<String>,
-    #[doc = "If the task is acknowledged via the frontend or API"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub acknowledged: Option<bool>,
+pub struct TasksSummaryOverview {
+    pub days: i64,
+    pub total_count: i64,
+    pub pending_count: i64,
+    pub success_count: i64,
+    pub failure_count: i64,
+}
+
+impl std::fmt::Display for TasksSummaryOverview {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for TasksSummaryOverview {
+    const LENGTH: usize = 5;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.days).into(),
+            format!("{:?}", self.total_count).into(),
+            format!("{:?}", self.pending_count).into(),
+            format!("{:?}", self.success_count).into(),
+            format!("{:?}", self.failure_count).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "days".into(),
+            "total_count".into(),
+            "pending_count".into(),
+            "success_count".into(),
+            "failure_count".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct TotpActivation {
+    pub success: bool,
+    #[doc = "Only returned when the code was valid"]
     #[serde(default)]
-    pub related_document: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub owner: Option<i64>,
+    pub recovery_codes: Option<Vec<String>>,
 }
 
-impl std::fmt::Display for TasksView {
+impl std::fmt::Display for TotpActivation {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
         write!(
             f,
@@ -10299,76 +14884,17 @@ impl std::fmt::Display for TasksView {
 }
 
 #[cfg(feature = "tabled")]
-impl tabled::Tabled for TasksView {
-    const LENGTH: usize = 12;
+impl tabled::Tabled for TotpActivation {
+    const LENGTH: usize = 2;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            format!("{:?}", self.id).into(),
-            self.task_id.clone().into(),
-            if let Some(task_name) = &self.task_name {
-                format!("{task_name:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(task_file_name) = &self.task_file_name {
-                format!("{task_file_name:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(date_created) = &self.date_created {
-                format!("{date_created:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(date_done) = &self.date_done {
-                format!("{date_done:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(type_) = &self.type_ {
-                format!("{type_:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(status) = &self.status {
-                format!("{status:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(result) = &self.result {
-                format!("{result:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(acknowledged) = &self.acknowledged {
-                format!("{acknowledged:?}").into()
-            } else {
-                String::new().into()
-            },
-            format!("{:?}", self.related_document).into(),
-            if let Some(owner) = &self.owner {
-                format!("{owner:?}").into()
-            } else {
-                String::new().into()
-            },
+            format!("{:?}", self.success).into(),
+            format!("{:?}", self.recovery_codes).into(),
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec![
-            "id".into(),
-            "task_id".into(),
-            "task_name".into(),
-            "task_file_name".into(),
-            "date_created".into(),
-            "date_done".into(),
-            "type_".into(),
-            "status".into(),
-            "result".into(),
-            "acknowledged".into(),
-            "related_document".into(),
-            "owner".into(),
-        ]
+        vec!["success".into(), "recovery_codes".into()]
     }
 }
 
@@ -10376,38 +14902,14 @@ impl tabled::Tabled for TasksView {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
-pub struct TasksViewRequest {
-    #[doc = "Celery ID for the Task that was run"]
-    pub task_id: String,
-    #[doc = "Name of the task that was run\n\n* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `check_sanity` - Check Sanity\n* `index_optimize` - Index Optimize"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub task_name: Option<TaskName>,
-    #[doc = "Name of the file which the Task was run for"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub task_file_name: Option<String>,
-    #[doc = "Datetime field when the task result was created in UTC"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_created: Option<chrono::DateTime<chrono::Utc>>,
-    #[doc = "Datetime field when the task was completed in UTC"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_done: Option<chrono::DateTime<chrono::Utc>>,
-    #[doc = "The type of task that was run\n\n* `auto_task` - Auto Task\n* `scheduled_task` - Scheduled Task\n* `manual_task` - Manual Task"]
-    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
-    pub type_: Option<TasksViewTypeEnum>,
-    #[doc = "Current state of the task being run\n\n* `FAILURE` - FAILURE\n* `PENDING` - PENDING\n* `RECEIVED` - RECEIVED\n* `RETRY` - RETRY\n* `REVOKED` - REVOKED\n* `STARTED` - STARTED\n* `SUCCESS` - SUCCESS"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub status: Option<StatusEnum>,
-    #[doc = "The data returned by the task"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub result: Option<String>,
-    #[doc = "If the task is acknowledged via the frontend or API"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub acknowledged: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub owner: Option<i64>,
+pub struct TotpSetup {
+    pub url: String,
+    #[doc = "QR code as an SVG"]
+    pub qr_svg: String,
+    pub secret: String,
 }
 
-impl std::fmt::Display for TasksViewRequest {
+impl std::fmt::Display for TotpSetup {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
         write!(
             f,
@@ -10418,76 +14920,22 @@ impl std::fmt::Display for TasksViewRequest {
 }
 
 #[cfg(feature = "tabled")]
-impl tabled::Tabled for TasksViewRequest {
-    const LENGTH: usize = 10;
+impl tabled::Tabled for TotpSetup {
+    const LENGTH: usize = 3;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            self.task_id.clone().into(),
-            if let Some(task_name) = &self.task_name {
-                format!("{task_name:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(task_file_name) = &self.task_file_name {
-                format!("{task_file_name:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(date_created) = &self.date_created {
-                format!("{date_created:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(date_done) = &self.date_done {
-                format!("{date_done:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(type_) = &self.type_ {
-                format!("{type_:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(status) = &self.status {
-                format!("{status:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(result) = &self.result {
-                format!("{result:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(acknowledged) = &self.acknowledged {
-                format!("{acknowledged:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(owner) = &self.owner {
-                format!("{owner:?}").into()
-            } else {
-                String::new().into()
-            },
+            self.url.clone().into(),
+            self.qr_svg.clone().into(),
+            self.secret.clone().into(),
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec![
-            "task_id".into(),
-            "task_name".into(),
-            "task_file_name".into(),
-            "date_created".into(),
-            "date_done".into(),
-            "type_".into(),
-            "status".into(),
-            "result".into(),
-            "acknowledged".into(),
-            "owner".into(),
-        ]
+        vec!["url".into(), "qr_svg".into(), "secret".into()]
     }
 }
 
-#[doc = "* `auto_task` - Auto Task\n* `scheduled_task` - Scheduled Task\n* `manual_task` - Manual Task"]
+#[doc = "* `none` - None\n* `strip` - Strip whitespace\n* `uppercase` - Uppercase\n* `lowercase` - Lowercase\n* `numeric` - Numeric only\n* `strip_punctuation` - Remove leading/trailing punctuation\n* `date` - Parse date\n* `qr_code` - Read QR/barcode"]
 #[derive(
     serde :: Serialize,
     serde :: Deserialize,
@@ -10501,16 +14949,31 @@ impl tabled::Tabled for TasksViewRequest {
 )]
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum TasksViewTypeEnum {
-    #[serde(rename = "auto_task")]
-    #[display("auto_task")]
-    AutoTask,
-    #[serde(rename = "scheduled_task")]
-    #[display("scheduled_task")]
-    ScheduledTask,
-    #[serde(rename = "manual_task")]
-    #[display("manual_task")]
-    ManualTask,
+pub enum TransformEnum {
+    #[serde(rename = "none")]
+    #[display("none")]
+    None,
+    #[serde(rename = "strip")]
+    #[display("strip")]
+    Strip,
+    #[serde(rename = "uppercase")]
+    #[display("uppercase")]
+    Uppercase,
+    #[serde(rename = "lowercase")]
+    #[display("lowercase")]
+    Lowercase,
+    #[serde(rename = "numeric")]
+    #[display("numeric")]
+    Numeric,
+    #[serde(rename = "strip_punctuation")]
+    #[display("strip_punctuation")]
+    StripPunctuation,
+    #[serde(rename = "date")]
+    #[display("date")]
+    Date,
+    #[serde(rename = "qr_code")]
+    #[display("qr_code")]
+    QrCode,
 }
 
 #[doc = "* `restore` - restore\n* `empty` - empty"]
@@ -10534,6 +14997,40 @@ pub enum TrashActionEnum {
     #[serde(rename = "empty")]
     #[display("empty")]
     Empty,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct TrashActionResult {
+    pub result: String,
+    pub doc_ids: Vec<i64>,
+}
+
+impl std::fmt::Display for TrashActionResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for TrashActionResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.result.clone().into(),
+            format!("{:?}", self.doc_ids).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "doc_ids".into()]
+    }
 }
 
 #[derive(
@@ -10573,6 +15070,44 @@ impl tabled::Tabled for TrashRequest {
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["documents".into(), "action".into()]
     }
+}
+
+#[doc = "* `scheduled` - Scheduled\n* `web_ui` - Web UI\n* `api_upload` - API Upload\n* `folder_consume` - Folder Consume\n* `email_consume` - Email Consume\n* `system` - System\n* `manual` - Manual"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum TriggerSourceEnum {
+    #[serde(rename = "scheduled")]
+    #[display("scheduled")]
+    Scheduled,
+    #[serde(rename = "web_ui")]
+    #[display("web_ui")]
+    WebUi,
+    #[serde(rename = "api_upload")]
+    #[display("api_upload")]
+    ApiUpload,
+    #[serde(rename = "folder_consume")]
+    #[display("folder_consume")]
+    FolderConsume,
+    #[serde(rename = "email_consume")]
+    #[display("email_consume")]
+    EmailConsume,
+    #[serde(rename = "system")]
+    #[display("system")]
+    System,
+    #[serde(rename = "manual")]
+    #[display("manual")]
+    Manual,
 }
 
 #[derive(
@@ -10676,6 +15211,66 @@ pub enum UnpaperCleanEnum {
     #[serde(rename = "")]
     #[display("")]
     Empty,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct UpdateDocumentVersionLabelResult {
+    pub id: i64,
+    pub added: chrono::DateTime<chrono::Utc>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checksum: Option<String>,
+    #[serde(default)]
+    pub version_index: Option<i64>,
+    pub is_root: bool,
+}
+
+impl std::fmt::Display for UpdateDocumentVersionLabelResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for UpdateDocumentVersionLabelResult {
+    const LENGTH: usize = 6;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            format!("{:?}", self.added).into(),
+            if let Some(version_label) = &self.version_label {
+                format!("{version_label:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(checksum) = &self.checksum {
+                format!("{checksum:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.version_index).into(),
+            format!("{:?}", self.is_root).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "added".into(),
+            "version_label".into(),
+            "checksum".into(),
+            "version_index".into(),
+            "is_root".into(),
+        ]
+    }
 }
 
 #[derive(
@@ -11057,6 +15652,18 @@ pub struct WorkflowAction {
     pub email: Option<WorkflowActionEmail>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook: Option<WorkflowActionWebhook>,
+    #[doc = "Passwords to try when removing PDF protection. Separate with commas or new lines."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub passwords: Option<serde_json::Value>,
+    #[doc = "Which of the AI-suggested fields to apply to the document."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_suggestion_fields: Option<serde_json::Value>,
+    #[doc = "Create suggested tags, correspondents, document types and storage paths that do not already exist instead of skipping them."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_create_missing: Option<bool>,
+    #[doc = "Apply suggestions even if the document already has a value for that field. Tags are always added to, never replaced."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_overwrite_existing: Option<bool>,
 }
 
 impl std::fmt::Display for WorkflowAction {
@@ -11071,7 +15678,7 @@ impl std::fmt::Display for WorkflowAction {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for WorkflowAction {
-    const LENGTH: usize = 33;
+    const LENGTH: usize = 37;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -11239,6 +15846,26 @@ impl tabled::Tabled for WorkflowAction {
             } else {
                 String::new().into()
             },
+            if let Some(passwords) = &self.passwords {
+                format!("{passwords:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_suggestion_fields) = &self.ai_suggestion_fields {
+                format!("{ai_suggestion_fields:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_create_missing) = &self.ai_create_missing {
+                format!("{ai_create_missing:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_overwrite_existing) = &self.ai_overwrite_existing {
+                format!("{ai_overwrite_existing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -11277,6 +15904,10 @@ impl tabled::Tabled for WorkflowAction {
             "remove_change_groups".into(),
             "email".into(),
             "webhook".into(),
+            "passwords".into(),
+            "ai_suggestion_fields".into(),
+            "ai_create_missing".into(),
+            "ai_overwrite_existing".into(),
         ]
     }
 }
@@ -11472,6 +16103,18 @@ pub struct WorkflowActionRequest {
     pub email: Option<WorkflowActionEmailRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook: Option<WorkflowActionWebhookRequest>,
+    #[doc = "Passwords to try when removing PDF protection. Separate with commas or new lines."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub passwords: Option<serde_json::Value>,
+    #[doc = "Which of the AI-suggested fields to apply to the document."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_suggestion_fields: Option<serde_json::Value>,
+    #[doc = "Create suggested tags, correspondents, document types and storage paths that do not already exist instead of skipping them."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_create_missing: Option<bool>,
+    #[doc = "Apply suggestions even if the document already has a value for that field. Tags are always added to, never replaced."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_overwrite_existing: Option<bool>,
 }
 
 impl std::fmt::Display for WorkflowActionRequest {
@@ -11486,7 +16129,7 @@ impl std::fmt::Display for WorkflowActionRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for WorkflowActionRequest {
-    const LENGTH: usize = 33;
+    const LENGTH: usize = 37;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -11654,6 +16297,26 @@ impl tabled::Tabled for WorkflowActionRequest {
             } else {
                 String::new().into()
             },
+            if let Some(passwords) = &self.passwords {
+                format!("{passwords:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_suggestion_fields) = &self.ai_suggestion_fields {
+                format!("{ai_suggestion_fields:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_create_missing) = &self.ai_create_missing {
+                format!("{ai_create_missing:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_overwrite_existing) = &self.ai_overwrite_existing {
+                format!("{ai_overwrite_existing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -11692,11 +16355,15 @@ impl tabled::Tabled for WorkflowActionRequest {
             "remove_change_groups".into(),
             "email".into(),
             "webhook".into(),
+            "passwords".into(),
+            "ai_suggestion_fields".into(),
+            "ai_create_missing".into(),
+            "ai_overwrite_existing".into(),
         ]
     }
 }
 
-#[doc = "* `1` - Assignment\n* `2` - Removal\n* `3` - Email\n* `4` - Webhook"]
+#[doc = "* `1` - Assignment\n* `2` - Removal\n* `3` - Email\n* `4` - Webhook\n* `5` - Password removal\n* `6` - Move to trash\n* `7` - Remote OCR\n* `8` - Apply AI suggestions"]
 #[derive(
     serde_repr :: Serialize_repr,
     serde_repr :: Deserialize_repr,
@@ -11719,6 +16386,14 @@ pub enum WorkflowActionTypeEnum {
     Email = 3,
     #[doc = "Webhook"]
     Webhook = 4,
+    #[doc = "Password removal"]
+    PasswordRemoval = 5,
+    #[doc = "Move to trash"]
+    MoveToTrash = 6,
+    #[doc = "Remote OCR"]
+    RemoteOCR = 7,
+    #[doc = "Apply AI suggestions"]
+    ApplyAISuggestions = 8,
 }
 
 #[derive(
@@ -12000,9 +16675,15 @@ pub struct WorkflowTrigger {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_custom_field_query: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_correspondents: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_correspondents: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -12039,7 +16720,7 @@ impl std::fmt::Display for WorkflowTrigger {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for WorkflowTrigger {
-    const LENGTH: usize = 24;
+    const LENGTH: usize = 27;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -12099,13 +16780,28 @@ impl tabled::Tabled for WorkflowTrigger {
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_correspondents) = &self.filter_has_any_correspondents {
+                format!("{filter_has_any_correspondents:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_correspondents) = &self.filter_has_not_correspondents {
                 format!("{filter_has_not_correspondents:?}").into()
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_document_types) = &self.filter_has_any_document_types {
+                format!("{filter_has_any_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_document_types) = &self.filter_has_not_document_types {
                 format!("{filter_has_not_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(filter_has_any_storage_paths) = &self.filter_has_any_storage_paths {
+                format!("{filter_has_any_storage_paths:?}").into()
             } else {
                 String::new().into()
             },
@@ -12172,8 +16868,11 @@ impl tabled::Tabled for WorkflowTrigger {
             "filter_has_all_tags".into(),
             "filter_has_not_tags".into(),
             "filter_custom_field_query".into(),
+            "filter_has_any_correspondents".into(),
             "filter_has_not_correspondents".into(),
+            "filter_has_any_document_types".into(),
             "filter_has_not_document_types".into(),
+            "filter_has_any_storage_paths".into(),
             "filter_has_not_storage_paths".into(),
             "filter_has_correspondent".into(),
             "filter_has_document_type".into(),
@@ -12251,9 +16950,15 @@ pub struct WorkflowTriggerRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_custom_field_query: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_correspondents: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_correspondents: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -12290,7 +16995,7 @@ impl std::fmt::Display for WorkflowTriggerRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for WorkflowTriggerRequest {
-    const LENGTH: usize = 24;
+    const LENGTH: usize = 27;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -12350,13 +17055,28 @@ impl tabled::Tabled for WorkflowTriggerRequest {
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_correspondents) = &self.filter_has_any_correspondents {
+                format!("{filter_has_any_correspondents:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_correspondents) = &self.filter_has_not_correspondents {
                 format!("{filter_has_not_correspondents:?}").into()
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_document_types) = &self.filter_has_any_document_types {
+                format!("{filter_has_any_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_document_types) = &self.filter_has_not_document_types {
                 format!("{filter_has_not_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(filter_has_any_storage_paths) = &self.filter_has_any_storage_paths {
+                format!("{filter_has_any_storage_paths:?}").into()
             } else {
                 String::new().into()
             },
@@ -12423,8 +17143,11 @@ impl tabled::Tabled for WorkflowTriggerRequest {
             "filter_has_all_tags".into(),
             "filter_has_not_tags".into(),
             "filter_custom_field_query".into(),
+            "filter_has_any_correspondents".into(),
             "filter_has_not_correspondents".into(),
+            "filter_has_any_document_types".into(),
             "filter_has_not_document_types".into(),
+            "filter_has_any_storage_paths".into(),
             "filter_has_not_storage_paths".into(),
             "filter_has_correspondent".into(),
             "filter_has_document_type".into(),
@@ -12438,7 +17161,7 @@ impl tabled::Tabled for WorkflowTriggerRequest {
     }
 }
 
-#[doc = "* `1` - Consumption Started\n* `2` - Document Added\n* `3` - Document Updated\n* `4` - Scheduled"]
+#[doc = "* `1` - Consumption Started\n* `2` - Document Added\n* `3` - Document Updated\n* `4` - Scheduled\n* `5` - Manual"]
 #[derive(
     serde_repr :: Serialize_repr,
     serde_repr :: Deserialize_repr,
@@ -12461,6 +17184,8 @@ pub enum WorkflowTriggerTypeEnum {
     DocumentUpdated = 3,
     #[doc = "Scheduled"]
     Scheduled = 4,
+    #[doc = "Manual"]
+    Manual = 5,
 }
 
 #[derive(
@@ -12524,6 +17249,31 @@ impl tabled::Tabled for DocumentShareLinksResponse {
             "slug".into(),
         ]
     }
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum Id {
+    #[serde(rename = "celery")]
+    #[display("celery")]
+    Celery,
+    #[serde(rename = "mail")]
+    #[display("mail")]
+    Mail,
+    #[serde(rename = "paperless")]
+    #[display("paperless")]
+    Paperless,
 }
 
 #[derive(
@@ -12601,26 +17351,48 @@ impl tabled::Tabled for ProfileTotpCreateRequestBody {
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
 pub enum Status {
-    #[serde(rename = "FAILURE")]
-    #[display("FAILURE")]
-    Failure,
-    #[serde(rename = "PENDING")]
-    #[display("PENDING")]
+    #[serde(rename = "failed")]
+    #[display("failed")]
+    Failed,
+    #[serde(rename = "pending")]
+    #[display("pending")]
     Pending,
-    #[serde(rename = "RECEIVED")]
-    #[display("RECEIVED")]
-    Received,
-    #[serde(rename = "RETRY")]
-    #[display("RETRY")]
-    Retry,
-    #[serde(rename = "REVOKED")]
-    #[display("REVOKED")]
+    #[serde(rename = "processing")]
+    #[display("processing")]
+    Processing,
+    #[serde(rename = "ready")]
+    #[display("ready")]
+    Ready,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ListStatus {
+    #[serde(rename = "failure")]
+    #[display("failure")]
+    Failure,
+    #[serde(rename = "pending")]
+    #[display("pending")]
+    Pending,
+    #[serde(rename = "revoked")]
+    #[display("revoked")]
     Revoked,
-    #[serde(rename = "STARTED")]
-    #[display("STARTED")]
+    #[serde(rename = "started")]
+    #[display("started")]
     Started,
-    #[serde(rename = "SUCCESS")]
-    #[display("SUCCESS")]
+    #[serde(rename = "success")]
+    #[display("success")]
     Success,
 }
 
@@ -12637,16 +17409,43 @@ pub enum Status {
 )]
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum ListTaskName {
-    #[serde(rename = "check_sanity")]
-    #[display("check_sanity")]
-    CheckSanity,
+pub enum TaskType {
+    #[serde(rename = "apply_ai_suggestions")]
+    #[display("apply_ai_suggestions")]
+    ApplyAiSuggestions,
+    #[serde(rename = "build_share_link")]
+    #[display("build_share_link")]
+    BuildShareLink,
+    #[serde(rename = "bulk_delete")]
+    #[display("bulk_delete")]
+    BulkDelete,
+    #[serde(rename = "bulk_update")]
+    #[display("bulk_update")]
+    BulkUpdate,
+    #[serde(rename = "check_workflows")]
+    #[display("check_workflows")]
+    CheckWorkflows,
     #[serde(rename = "consume_file")]
     #[display("consume_file")]
     ConsumeFile,
+    #[serde(rename = "empty_trash")]
+    #[display("empty_trash")]
+    EmptyTrash,
     #[serde(rename = "index_optimize")]
     #[display("index_optimize")]
     IndexOptimize,
+    #[serde(rename = "llm_index")]
+    #[display("llm_index")]
+    LlmIndex,
+    #[serde(rename = "mail_fetch")]
+    #[display("mail_fetch")]
+    MailFetch,
+    #[serde(rename = "reprocess_document")]
+    #[display("reprocess_document")]
+    ReprocessDocument,
+    #[serde(rename = "sanity_check")]
+    #[display("sanity_check")]
+    SanityCheck,
     #[serde(rename = "train_classifier")]
     #[display("train_classifier")]
     TrainClassifier,
@@ -12665,44 +17464,364 @@ pub enum ListTaskName {
 )]
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum Type {
-    #[serde(rename = "auto_task")]
-    #[display("auto_task")]
-    AutoTask,
-    #[serde(rename = "manual_task")]
-    #[display("manual_task")]
-    ManualTask,
-    #[serde(rename = "scheduled_task")]
-    #[display("scheduled_task")]
-    ScheduledTask,
+pub enum TriggerSource {
+    #[serde(rename = "api_upload")]
+    #[display("api_upload")]
+    ApiUpload,
+    #[serde(rename = "email_consume")]
+    #[display("email_consume")]
+    EmailConsume,
+    #[serde(rename = "folder_consume")]
+    #[display("folder_consume")]
+    FolderConsume,
+    #[serde(rename = "manual")]
+    #[display("manual")]
+    Manual,
+    #[serde(rename = "scheduled")]
+    #[display("scheduled")]
+    Scheduled,
+    #[serde(rename = "system")]
+    #[display("system")]
+    System,
+    #[serde(rename = "web_ui")]
+    #[display("web_ui")]
+    WebUi,
 }
 
 #[derive(
-    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
 )]
-#[allow(non_snake_case)]
-pub struct AcknowledgeTasksRequestBody {
-    pub tasks: Vec<i64>,
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ListTaskType {
+    #[serde(rename = "apply_ai_suggestions")]
+    #[display("apply_ai_suggestions")]
+    ApplyAiSuggestions,
+    #[serde(rename = "build_share_link")]
+    #[display("build_share_link")]
+    BuildShareLink,
+    #[serde(rename = "bulk_delete")]
+    #[display("bulk_delete")]
+    BulkDelete,
+    #[serde(rename = "bulk_update")]
+    #[display("bulk_update")]
+    BulkUpdate,
+    #[serde(rename = "check_workflows")]
+    #[display("check_workflows")]
+    CheckWorkflows,
+    #[serde(rename = "consume_file")]
+    #[display("consume_file")]
+    ConsumeFile,
+    #[serde(rename = "empty_trash")]
+    #[display("empty_trash")]
+    EmptyTrash,
+    #[serde(rename = "index_optimize")]
+    #[display("index_optimize")]
+    IndexOptimize,
+    #[serde(rename = "llm_index")]
+    #[display("llm_index")]
+    LlmIndex,
+    #[serde(rename = "mail_fetch")]
+    #[display("mail_fetch")]
+    MailFetch,
+    #[serde(rename = "reprocess_document")]
+    #[display("reprocess_document")]
+    ReprocessDocument,
+    #[serde(rename = "sanity_check")]
+    #[display("sanity_check")]
+    SanityCheck,
+    #[serde(rename = "train_classifier")]
+    #[display("train_classifier")]
+    TrainClassifier,
 }
 
-impl std::fmt::Display for AcknowledgeTasksRequestBody {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
-        write!(
-            f,
-            "{}",
-            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
-        )
-    }
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ListTriggerSource {
+    #[serde(rename = "api_upload")]
+    #[display("api_upload")]
+    ApiUpload,
+    #[serde(rename = "email_consume")]
+    #[display("email_consume")]
+    EmailConsume,
+    #[serde(rename = "folder_consume")]
+    #[display("folder_consume")]
+    FolderConsume,
+    #[serde(rename = "manual")]
+    #[display("manual")]
+    Manual,
+    #[serde(rename = "scheduled")]
+    #[display("scheduled")]
+    Scheduled,
+    #[serde(rename = "system")]
+    #[display("system")]
+    System,
+    #[serde(rename = "web_ui")]
+    #[display("web_ui")]
+    WebUi,
 }
 
-#[cfg(feature = "tabled")]
-impl tabled::Tabled for AcknowledgeTasksRequestBody {
-    const LENGTH: usize = 1;
-    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![format!("{:?}", self.tasks).into()]
-    }
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ActiveListStatus {
+    #[serde(rename = "failure")]
+    #[display("failure")]
+    Failure,
+    #[serde(rename = "pending")]
+    #[display("pending")]
+    Pending,
+    #[serde(rename = "revoked")]
+    #[display("revoked")]
+    Revoked,
+    #[serde(rename = "started")]
+    #[display("started")]
+    Started,
+    #[serde(rename = "success")]
+    #[display("success")]
+    Success,
+}
 
-    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["tasks".into()]
-    }
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ActiveListTaskType {
+    #[serde(rename = "apply_ai_suggestions")]
+    #[display("apply_ai_suggestions")]
+    ApplyAiSuggestions,
+    #[serde(rename = "build_share_link")]
+    #[display("build_share_link")]
+    BuildShareLink,
+    #[serde(rename = "bulk_delete")]
+    #[display("bulk_delete")]
+    BulkDelete,
+    #[serde(rename = "bulk_update")]
+    #[display("bulk_update")]
+    BulkUpdate,
+    #[serde(rename = "check_workflows")]
+    #[display("check_workflows")]
+    CheckWorkflows,
+    #[serde(rename = "consume_file")]
+    #[display("consume_file")]
+    ConsumeFile,
+    #[serde(rename = "empty_trash")]
+    #[display("empty_trash")]
+    EmptyTrash,
+    #[serde(rename = "index_optimize")]
+    #[display("index_optimize")]
+    IndexOptimize,
+    #[serde(rename = "llm_index")]
+    #[display("llm_index")]
+    LlmIndex,
+    #[serde(rename = "mail_fetch")]
+    #[display("mail_fetch")]
+    MailFetch,
+    #[serde(rename = "reprocess_document")]
+    #[display("reprocess_document")]
+    ReprocessDocument,
+    #[serde(rename = "sanity_check")]
+    #[display("sanity_check")]
+    SanityCheck,
+    #[serde(rename = "train_classifier")]
+    #[display("train_classifier")]
+    TrainClassifier,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ActiveListTriggerSource {
+    #[serde(rename = "api_upload")]
+    #[display("api_upload")]
+    ApiUpload,
+    #[serde(rename = "email_consume")]
+    #[display("email_consume")]
+    EmailConsume,
+    #[serde(rename = "folder_consume")]
+    #[display("folder_consume")]
+    FolderConsume,
+    #[serde(rename = "manual")]
+    #[display("manual")]
+    Manual,
+    #[serde(rename = "scheduled")]
+    #[display("scheduled")]
+    Scheduled,
+    #[serde(rename = "system")]
+    #[display("system")]
+    System,
+    #[serde(rename = "web_ui")]
+    #[display("web_ui")]
+    WebUi,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum SummaryListStatus {
+    #[serde(rename = "failure")]
+    #[display("failure")]
+    Failure,
+    #[serde(rename = "pending")]
+    #[display("pending")]
+    Pending,
+    #[serde(rename = "revoked")]
+    #[display("revoked")]
+    Revoked,
+    #[serde(rename = "started")]
+    #[display("started")]
+    Started,
+    #[serde(rename = "success")]
+    #[display("success")]
+    Success,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum SummaryListTaskType {
+    #[serde(rename = "apply_ai_suggestions")]
+    #[display("apply_ai_suggestions")]
+    ApplyAiSuggestions,
+    #[serde(rename = "build_share_link")]
+    #[display("build_share_link")]
+    BuildShareLink,
+    #[serde(rename = "bulk_delete")]
+    #[display("bulk_delete")]
+    BulkDelete,
+    #[serde(rename = "bulk_update")]
+    #[display("bulk_update")]
+    BulkUpdate,
+    #[serde(rename = "check_workflows")]
+    #[display("check_workflows")]
+    CheckWorkflows,
+    #[serde(rename = "consume_file")]
+    #[display("consume_file")]
+    ConsumeFile,
+    #[serde(rename = "empty_trash")]
+    #[display("empty_trash")]
+    EmptyTrash,
+    #[serde(rename = "index_optimize")]
+    #[display("index_optimize")]
+    IndexOptimize,
+    #[serde(rename = "llm_index")]
+    #[display("llm_index")]
+    LlmIndex,
+    #[serde(rename = "mail_fetch")]
+    #[display("mail_fetch")]
+    MailFetch,
+    #[serde(rename = "reprocess_document")]
+    #[display("reprocess_document")]
+    ReprocessDocument,
+    #[serde(rename = "sanity_check")]
+    #[display("sanity_check")]
+    SanityCheck,
+    #[serde(rename = "train_classifier")]
+    #[display("train_classifier")]
+    TrainClassifier,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum SummaryListTriggerSource {
+    #[serde(rename = "api_upload")]
+    #[display("api_upload")]
+    ApiUpload,
+    #[serde(rename = "email_consume")]
+    #[display("email_consume")]
+    EmailConsume,
+    #[serde(rename = "folder_consume")]
+    #[display("folder_consume")]
+    FolderConsume,
+    #[serde(rename = "manual")]
+    #[display("manual")]
+    Manual,
+    #[serde(rename = "scheduled")]
+    #[display("scheduled")]
+    Scheduled,
+    #[serde(rename = "system")]
+    #[display("system")]
+    System,
+    #[serde(rename = "web_ui")]
+    #[display("web_ui")]
+    WebUi,
 }
