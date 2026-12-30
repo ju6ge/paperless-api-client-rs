@@ -83,6 +83,11 @@ fn internal_generate(spec: &openapiv3::OpenAPI, opts: &Opts) -> Result<String> {
     a("");
 
     // Write our persistent modules.
+    // Ensure that the src directory exists before creating the module files
+    // below; on a fresh output directory the touch would otherwise fail and
+    // the failure is silently ignored, which only surfaces later when
+    // `cargo fmt` cannot resolve the modules.
+    fs::create_dir_all(opts.output.join("src"))?;
     for module in persistent_modules() {
         if module == "tests" {
             a("#[cfg(test)]");
