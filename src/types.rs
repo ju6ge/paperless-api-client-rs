@@ -14470,6 +14470,40 @@ pub enum TrashActionEnum {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct TrashActionResult {
+    pub result: String,
+    pub doc_ids: Vec<i64>,
+}
+
+impl std::fmt::Display for TrashActionResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for TrashActionResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.result.clone().into(),
+            format!("{:?}", self.doc_ids).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "doc_ids".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct TrashRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub documents: Option<Vec<i64>>,
