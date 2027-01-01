@@ -4666,6 +4666,194 @@ impl tabled::Tabled for GroupRequest {
     }
 }
 
+#[doc = "* `archive` - Archive\n* `bank` - Bank\n* `basket` - Basket\n* `bell` - Bell\n* `bookmark` - Bookmark\n* `boxes` - Boxes\n* `briefcase` - Briefcase\n* `building` - Building\n* `calculator` - Calculator\n* `calendar` - Calendar\n* `camera` - Camera\n* `card-checklist` - Checklist\n* `cash` - Cash\n* `chat-left-text` - Chat\n* `check-circle` - Check\n* `clipboard` - Clipboard\n* `clock-history` - Clock\n* `credit-card` - Credit card\n* `download` - Download\n* `envelope` - Envelope\n* `exclamation-triangle` - Warning\n* `file-earmark` - File\n* `file-earmark-check` - Checked file\n* `file-earmark-lock` - Locked file\n* `file-earmark-medical` - Medical file\n* `file-earmark-person` - Person file\n* `file-earmark-spreadsheet` - Spreadsheet\n* `file-text` - Text file\n* `files` - Files\n* `folder` - Folder\n* `funnel` - Filter\n* `gear` - Gear\n* `globe2` - Globe\n* `hash` - Hash\n* `heart` - Heart\n* `house` - House\n* `inbox` - Inbox\n* `journals` - Journals\n* `list-task` - Task list\n* `newspaper` - Newspaper\n* `paperclip` - Attachment\n* `people` - People\n* `person` - Person\n* `printer` - Printer\n* `receipt` - Receipt\n* `safe` - Safe\n* `search` - Search\n* `send` - Send\n* `shop` - Shop\n* `stack` - Stack\n* `stars` - Stars\n* `tag` - Tag\n* `tags` - Tags\n* `telephone` - Telephone\n* `truck` - Truck\n* `upc-scan` - Barcode\n* `wallet2` - Wallet"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum IconEnum {
+    #[serde(rename = "archive")]
+    #[display("archive")]
+    Archive,
+    #[serde(rename = "bank")]
+    #[display("bank")]
+    Bank,
+    #[serde(rename = "basket")]
+    #[display("basket")]
+    Basket,
+    #[serde(rename = "bell")]
+    #[display("bell")]
+    Bell,
+    #[serde(rename = "bookmark")]
+    #[display("bookmark")]
+    Bookmark,
+    #[serde(rename = "boxes")]
+    #[display("boxes")]
+    Boxes,
+    #[serde(rename = "briefcase")]
+    #[display("briefcase")]
+    Briefcase,
+    #[serde(rename = "building")]
+    #[display("building")]
+    Building,
+    #[serde(rename = "calculator")]
+    #[display("calculator")]
+    Calculator,
+    #[serde(rename = "calendar")]
+    #[display("calendar")]
+    Calendar,
+    #[serde(rename = "camera")]
+    #[display("camera")]
+    Camera,
+    #[serde(rename = "card-checklist")]
+    #[display("card-checklist")]
+    CardChecklist,
+    #[serde(rename = "cash")]
+    #[display("cash")]
+    Cash,
+    #[serde(rename = "chat-left-text")]
+    #[display("chat-left-text")]
+    ChatLeftText,
+    #[serde(rename = "check-circle")]
+    #[display("check-circle")]
+    CheckCircle,
+    #[serde(rename = "clipboard")]
+    #[display("clipboard")]
+    Clipboard,
+    #[serde(rename = "clock-history")]
+    #[display("clock-history")]
+    ClockHistory,
+    #[serde(rename = "credit-card")]
+    #[display("credit-card")]
+    CreditCard,
+    #[serde(rename = "download")]
+    #[display("download")]
+    Download,
+    #[serde(rename = "envelope")]
+    #[display("envelope")]
+    Envelope,
+    #[serde(rename = "exclamation-triangle")]
+    #[display("exclamation-triangle")]
+    ExclamationTriangle,
+    #[serde(rename = "file-earmark")]
+    #[display("file-earmark")]
+    FileEarmark,
+    #[serde(rename = "file-earmark-check")]
+    #[display("file-earmark-check")]
+    FileEarmarkCheck,
+    #[serde(rename = "file-earmark-lock")]
+    #[display("file-earmark-lock")]
+    FileEarmarkLock,
+    #[serde(rename = "file-earmark-medical")]
+    #[display("file-earmark-medical")]
+    FileEarmarkMedical,
+    #[serde(rename = "file-earmark-person")]
+    #[display("file-earmark-person")]
+    FileEarmarkPerson,
+    #[serde(rename = "file-earmark-spreadsheet")]
+    #[display("file-earmark-spreadsheet")]
+    FileEarmarkSpreadsheet,
+    #[serde(rename = "file-text")]
+    #[display("file-text")]
+    FileText,
+    #[serde(rename = "files")]
+    #[display("files")]
+    Files,
+    #[serde(rename = "folder")]
+    #[display("folder")]
+    Folder,
+    #[serde(rename = "funnel")]
+    #[display("funnel")]
+    Funnel,
+    #[serde(rename = "gear")]
+    #[display("gear")]
+    Gear,
+    #[serde(rename = "globe2")]
+    #[display("globe2")]
+    Globe2,
+    #[serde(rename = "hash")]
+    #[display("hash")]
+    Hash,
+    #[serde(rename = "heart")]
+    #[display("heart")]
+    Heart,
+    #[serde(rename = "house")]
+    #[display("house")]
+    House,
+    #[serde(rename = "inbox")]
+    #[display("inbox")]
+    Inbox,
+    #[serde(rename = "journals")]
+    #[display("journals")]
+    Journals,
+    #[serde(rename = "list-task")]
+    #[display("list-task")]
+    ListTask,
+    #[serde(rename = "newspaper")]
+    #[display("newspaper")]
+    Newspaper,
+    #[serde(rename = "paperclip")]
+    #[display("paperclip")]
+    Paperclip,
+    #[serde(rename = "people")]
+    #[display("people")]
+    People,
+    #[serde(rename = "person")]
+    #[display("person")]
+    Person,
+    #[serde(rename = "printer")]
+    #[display("printer")]
+    Printer,
+    #[serde(rename = "receipt")]
+    #[display("receipt")]
+    Receipt,
+    #[serde(rename = "safe")]
+    #[display("safe")]
+    Safe,
+    #[serde(rename = "search")]
+    #[display("search")]
+    Search,
+    #[serde(rename = "send")]
+    #[display("send")]
+    Send,
+    #[serde(rename = "shop")]
+    #[display("shop")]
+    Shop,
+    #[serde(rename = "stack")]
+    #[display("stack")]
+    Stack,
+    #[serde(rename = "stars")]
+    #[display("stars")]
+    Stars,
+    #[serde(rename = "tag")]
+    #[display("tag")]
+    Tag,
+    #[serde(rename = "tags")]
+    #[display("tags")]
+    Tags,
+    #[serde(rename = "telephone")]
+    #[display("telephone")]
+    Telephone,
+    #[serde(rename = "truck")]
+    #[display("truck")]
+    Truck,
+    #[serde(rename = "upc-scan")]
+    #[display("upc-scan")]
+    UpcScan,
+    #[serde(rename = "wallet2")]
+    #[display("wallet2")]
+    Wallet2,
+}
+
 #[doc = "* `1` - No encryption\n* `2` - Use SSL\n* `3` - Use STARTTLS"]
 #[derive(
     serde_repr :: Serialize_repr,
@@ -10262,10 +10450,9 @@ pub enum DisplayMode {
 pub struct PatchedSavedViewRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    #[doc = "* `archive` - Archive\n* `bank` - Bank\n* `basket` - Basket\n* `bell` - Bell\n* `bookmark` - Bookmark\n* `boxes` - Boxes\n* `briefcase` - Briefcase\n* `building` - Building\n* `calculator` - Calculator\n* `calendar` - Calendar\n* `camera` - Camera\n* `card-checklist` - Checklist\n* `cash` - Cash\n* `chat-left-text` - Chat\n* `check-circle` - Check\n* `clipboard` - Clipboard\n* `clock-history` - Clock\n* `credit-card` - Credit card\n* `download` - Download\n* `envelope` - Envelope\n* `exclamation-triangle` - Warning\n* `file-earmark` - File\n* `file-earmark-check` - Checked file\n* `file-earmark-lock` - Locked file\n* `file-earmark-medical` - Medical file\n* `file-earmark-person` - Person file\n* `file-earmark-spreadsheet` - Spreadsheet\n* `file-text` - Text file\n* `files` - Files\n* `folder` - Folder\n* `funnel` - Filter\n* `gear` - Gear\n* `globe2` - Globe\n* `hash` - Hash\n* `heart` - Heart\n* `house` - House\n* `inbox` - Inbox\n* `journals` - Journals\n* `list-task` - Task list\n* `newspaper` - Newspaper\n* `paperclip` - Attachment\n* `people` - People\n* `person` - Person\n* `printer` - Printer\n* `receipt` - Receipt\n* `safe` - Safe\n* `search` - Search\n* `send` - Send\n* `shop` - Shop\n* `stack` - Stack\n* `stars` - Stars\n* `tag` - Tag\n* `tags` - Tags\n* `telephone` - Telephone\n* `truck` - Truck\n* `upc-scan` - Barcode\n* `wallet2` - Wallet"]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub show_on_dashboard: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub show_in_sidebar: Option<bool>,
+    pub icon: Option<IconEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sort_field: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -10277,9 +10464,11 @@ pub struct PatchedSavedViewRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_mode: Option<DisplayMode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub display_fields: Option<serde_json::Value>,
+    pub display_fields: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for PatchedSavedViewRequest {
@@ -10302,13 +10491,8 @@ impl tabled::Tabled for PatchedSavedViewRequest {
             } else {
                 String::new().into()
             },
-            if let Some(show_on_dashboard) = &self.show_on_dashboard {
-                format!("{show_on_dashboard:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(show_in_sidebar) = &self.show_in_sidebar {
-                format!("{show_in_sidebar:?}").into()
+            if let Some(icon) = &self.icon {
+                format!("{icon:?}").into()
             } else {
                 String::new().into()
             },
@@ -10347,14 +10531,18 @@ impl tabled::Tabled for PatchedSavedViewRequest {
             } else {
                 String::new().into()
             },
+            if let Some(set_permissions) = &self.set_permissions {
+                format!("{set_permissions:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             "name".into(),
-            "show_on_dashboard".into(),
-            "show_in_sidebar".into(),
+            "icon".into(),
             "sort_field".into(),
             "sort_reverse".into(),
             "filter_rules".into(),
@@ -10362,6 +10550,7 @@ impl tabled::Tabled for PatchedSavedViewRequest {
             "display_mode".into(),
             "display_fields".into(),
             "owner".into(),
+            "set_permissions".into(),
         ]
     }
 }
@@ -12433,11 +12622,56 @@ impl tabled::Tabled for SanityCheck {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct SavedViewPermissions {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub view: Option<View>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub change: Option<Change>,
+}
+
+impl std::fmt::Display for SavedViewPermissions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for SavedViewPermissions {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(view) = &self.view {
+                format!("{view:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(change) = &self.change {
+                format!("{change:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["view".into(), "change".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct SavedView {
     pub id: i64,
     pub name: String,
-    pub show_on_dashboard: bool,
-    pub show_in_sidebar: bool,
+    #[doc = "* `archive` - Archive\n* `bank` - Bank\n* `basket` - Basket\n* `bell` - Bell\n* `bookmark` - Bookmark\n* `boxes` - Boxes\n* `briefcase` - Briefcase\n* `building` - Building\n* `calculator` - Calculator\n* `calendar` - Calendar\n* `camera` - Camera\n* `card-checklist` - Checklist\n* `cash` - Cash\n* `chat-left-text` - Chat\n* `check-circle` - Check\n* `clipboard` - Clipboard\n* `clock-history` - Clock\n* `credit-card` - Credit card\n* `download` - Download\n* `envelope` - Envelope\n* `exclamation-triangle` - Warning\n* `file-earmark` - File\n* `file-earmark-check` - Checked file\n* `file-earmark-lock` - Locked file\n* `file-earmark-medical` - Medical file\n* `file-earmark-person` - Person file\n* `file-earmark-spreadsheet` - Spreadsheet\n* `file-text` - Text file\n* `files` - Files\n* `folder` - Folder\n* `funnel` - Filter\n* `gear` - Gear\n* `globe2` - Globe\n* `hash` - Hash\n* `heart` - Heart\n* `house` - House\n* `inbox` - Inbox\n* `journals` - Journals\n* `list-task` - Task list\n* `newspaper` - Newspaper\n* `paperclip` - Attachment\n* `people` - People\n* `person` - Person\n* `printer` - Printer\n* `receipt` - Receipt\n* `safe` - Safe\n* `search` - Search\n* `send` - Send\n* `shop` - Shop\n* `stack` - Stack\n* `stars` - Stars\n* `tag` - Tag\n* `tags` - Tags\n* `telephone` - Telephone\n* `truck` - Truck\n* `upc-scan` - Barcode\n* `wallet2` - Wallet"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<IconEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sort_field: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -12448,9 +12682,10 @@ pub struct SavedView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_mode: Option<DisplayMode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub display_fields: Option<serde_json::Value>,
+    pub display_fields: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
+    pub permissions: SavedViewPermissions,
     pub user_can_change: bool,
 }
 
@@ -12471,8 +12706,11 @@ impl tabled::Tabled for SavedView {
         vec![
             format!("{:?}", self.id).into(),
             self.name.clone().into(),
-            format!("{:?}", self.show_on_dashboard).into(),
-            format!("{:?}", self.show_in_sidebar).into(),
+            if let Some(icon) = &self.icon {
+                format!("{icon:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(sort_field) = &self.sort_field {
                 format!("{sort_field:?}").into()
             } else {
@@ -12504,6 +12742,7 @@ impl tabled::Tabled for SavedView {
             } else {
                 String::new().into()
             },
+            format!("{:?}", self.permissions).into(),
             format!("{:?}", self.user_can_change).into(),
         ]
     }
@@ -12512,8 +12751,7 @@ impl tabled::Tabled for SavedView {
         vec![
             "id".into(),
             "name".into(),
-            "show_on_dashboard".into(),
-            "show_in_sidebar".into(),
+            "icon".into(),
             "sort_field".into(),
             "sort_reverse".into(),
             "filter_rules".into(),
@@ -12521,6 +12759,7 @@ impl tabled::Tabled for SavedView {
             "display_mode".into(),
             "display_fields".into(),
             "owner".into(),
+            "permissions".into(),
             "user_can_change".into(),
         ]
     }
@@ -12610,8 +12849,9 @@ impl tabled::Tabled for SavedViewFilterRuleRequest {
 #[allow(non_snake_case)]
 pub struct SavedViewRequest {
     pub name: String,
-    pub show_on_dashboard: bool,
-    pub show_in_sidebar: bool,
+    #[doc = "* `archive` - Archive\n* `bank` - Bank\n* `basket` - Basket\n* `bell` - Bell\n* `bookmark` - Bookmark\n* `boxes` - Boxes\n* `briefcase` - Briefcase\n* `building` - Building\n* `calculator` - Calculator\n* `calendar` - Calendar\n* `camera` - Camera\n* `card-checklist` - Checklist\n* `cash` - Cash\n* `chat-left-text` - Chat\n* `check-circle` - Check\n* `clipboard` - Clipboard\n* `clock-history` - Clock\n* `credit-card` - Credit card\n* `download` - Download\n* `envelope` - Envelope\n* `exclamation-triangle` - Warning\n* `file-earmark` - File\n* `file-earmark-check` - Checked file\n* `file-earmark-lock` - Locked file\n* `file-earmark-medical` - Medical file\n* `file-earmark-person` - Person file\n* `file-earmark-spreadsheet` - Spreadsheet\n* `file-text` - Text file\n* `files` - Files\n* `folder` - Folder\n* `funnel` - Filter\n* `gear` - Gear\n* `globe2` - Globe\n* `hash` - Hash\n* `heart` - Heart\n* `house` - House\n* `inbox` - Inbox\n* `journals` - Journals\n* `list-task` - Task list\n* `newspaper` - Newspaper\n* `paperclip` - Attachment\n* `people` - People\n* `person` - Person\n* `printer` - Printer\n* `receipt` - Receipt\n* `safe` - Safe\n* `search` - Search\n* `send` - Send\n* `shop` - Shop\n* `stack` - Stack\n* `stars` - Stars\n* `tag` - Tag\n* `tags` - Tags\n* `telephone` - Telephone\n* `truck` - Truck\n* `upc-scan` - Barcode\n* `wallet2` - Wallet"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<IconEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sort_field: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -12622,9 +12862,11 @@ pub struct SavedViewRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_mode: Option<DisplayMode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub display_fields: Option<serde_json::Value>,
+    pub display_fields: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for SavedViewRequest {
@@ -12643,8 +12885,11 @@ impl tabled::Tabled for SavedViewRequest {
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             self.name.clone().into(),
-            format!("{:?}", self.show_on_dashboard).into(),
-            format!("{:?}", self.show_in_sidebar).into(),
+            if let Some(icon) = &self.icon {
+                format!("{icon:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(sort_field) = &self.sort_field {
                 format!("{sort_field:?}").into()
             } else {
@@ -12676,14 +12921,18 @@ impl tabled::Tabled for SavedViewRequest {
             } else {
                 String::new().into()
             },
+            if let Some(set_permissions) = &self.set_permissions {
+                format!("{set_permissions:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             "name".into(),
-            "show_on_dashboard".into(),
-            "show_in_sidebar".into(),
+            "icon".into(),
             "sort_field".into(),
             "sort_reverse".into(),
             "filter_rules".into(),
@@ -12691,6 +12940,7 @@ impl tabled::Tabled for SavedViewRequest {
             "display_mode".into(),
             "display_fields".into(),
             "owner".into(),
+            "set_permissions".into(),
         ]
     }
 }
