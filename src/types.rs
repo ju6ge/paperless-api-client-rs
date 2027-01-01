@@ -1891,6 +1891,92 @@ impl tabled::Tabled for Permissions {
         vec!["view".into(), "change".into()]
     }
 }
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PermissionSet {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub users: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<Vec<i64>>,
+}
+
+impl std::fmt::Display for PermissionSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PermissionSet {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(users) = &self.users {
+                format!("{users:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(groups) = &self.groups {
+                format!("{groups:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["users".into(), "groups".into()]
+    }
+}
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PermissionSetRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub users: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<Vec<i64>>,
+}
+
+impl std::fmt::Display for PermissionSetRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PermissionSetRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(users) = &self.users {
+                format!("{users:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(groups) = &self.groups {
+                format!("{groups:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["users".into(), "groups".into()]
+    }
+}
 
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
@@ -2063,6 +2149,49 @@ impl tabled::Tabled for SetPermissions {
         vec!["view".into(), "change".into()]
     }
 }
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct SetPermissionsRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub view: Option<PermissionSetRequest>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub change: Option<PermissionSetRequest>,
+}
+
+impl std::fmt::Display for SetPermissionsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for SetPermissionsRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(view) = &self.view {
+                format!("{view:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(change) = &self.change {
+                format!("{change:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["view".into(), "change".into()]
+    }
+}
 
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
@@ -2079,7 +2208,7 @@ pub struct CorrespondentRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for CorrespondentRequest {
@@ -2721,15 +2850,13 @@ pub struct DocumentRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[deprecated]
     pub created_date: Option<chrono::NaiveDate>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub deleted_at: Option<chrono::DateTime<chrono::Utc>>,
     #[doc = "The position of this document in your physical document archive."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub archive_serial_number: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_fields: Option<Vec<CustomFieldInstanceRequest>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2748,7 +2875,7 @@ impl std::fmt::Display for DocumentRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for DocumentRequest {
-    const LENGTH: usize = 14;
+    const LENGTH: usize = 13;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.correspondent).into(),
@@ -2772,11 +2899,6 @@ impl tabled::Tabled for DocumentRequest {
             },
             if let Some(created_date) = &self.created_date {
                 format!("{created_date:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(deleted_at) = &self.deleted_at {
-                format!("{deleted_at:?}").into()
             } else {
                 String::new().into()
             },
@@ -2818,7 +2940,6 @@ impl tabled::Tabled for DocumentRequest {
             "tags".into(),
             "created".into(),
             "created_date".into(),
-            "deleted_at".into(),
             "archive_serial_number".into(),
             "owner".into(),
             "set_permissions".into(),
@@ -3002,7 +3123,7 @@ pub struct DocumentTypeRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for DocumentTypeRequest {
@@ -6424,7 +6545,7 @@ pub struct PatchedCorrespondentRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for PatchedCorrespondentRequest {
@@ -6564,15 +6685,13 @@ pub struct PatchedDocumentRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[deprecated]
     pub created_date: Option<chrono::NaiveDate>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub deleted_at: Option<chrono::DateTime<chrono::Utc>>,
     #[doc = "The position of this document in your physical document archive."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub archive_serial_number: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_fields: Option<Vec<CustomFieldInstanceRequest>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -6591,7 +6710,7 @@ impl std::fmt::Display for PatchedDocumentRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PatchedDocumentRequest {
-    const LENGTH: usize = 14;
+    const LENGTH: usize = 13;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(correspondent) = &self.correspondent {
@@ -6634,11 +6753,6 @@ impl tabled::Tabled for PatchedDocumentRequest {
             } else {
                 String::new().into()
             },
-            if let Some(deleted_at) = &self.deleted_at {
-                format!("{deleted_at:?}").into()
-            } else {
-                String::new().into()
-            },
             if let Some(archive_serial_number) = &self.archive_serial_number {
                 format!("{archive_serial_number:?}").into()
             } else {
@@ -6677,7 +6791,6 @@ impl tabled::Tabled for PatchedDocumentRequest {
             "tags".into(),
             "created".into(),
             "created_date".into(),
-            "deleted_at".into(),
             "archive_serial_number".into(),
             "owner".into(),
             "set_permissions".into(),
@@ -6703,7 +6816,7 @@ pub struct PatchedDocumentTypeRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for PatchedDocumentTypeRequest {
@@ -7490,7 +7603,7 @@ pub struct PatchedTagRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent: Option<i64>,
 }
@@ -9934,7 +10047,7 @@ pub struct TagRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent: Option<i64>,
 }
