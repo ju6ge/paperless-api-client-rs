@@ -4630,8 +4630,6 @@ pub struct PaginatedCorrespondentList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<Correspondent>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedCorrespondentList {
@@ -4680,7 +4678,7 @@ impl crate::types::paginate::Pagination for PaginatedCorrespondentList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedCorrespondentList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -4695,11 +4693,6 @@ impl tabled::Tabled for PaginatedCorrespondentList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -4709,7 +4702,6 @@ impl tabled::Tabled for PaginatedCorrespondentList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -4725,8 +4717,6 @@ pub struct PaginatedCustomFieldList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<CustomField>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedCustomFieldList {
@@ -4775,7 +4765,7 @@ impl crate::types::paginate::Pagination for PaginatedCustomFieldList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedCustomFieldList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -4790,11 +4780,6 @@ impl tabled::Tabled for PaginatedCustomFieldList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -4804,7 +4789,6 @@ impl tabled::Tabled for PaginatedCustomFieldList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -4820,8 +4804,6 @@ pub struct PaginatedDocumentList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<Document>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedDocumentList {
@@ -4870,7 +4852,7 @@ impl crate::types::paginate::Pagination for PaginatedDocumentList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedDocumentList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -4885,11 +4867,6 @@ impl tabled::Tabled for PaginatedDocumentList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -4899,7 +4876,6 @@ impl tabled::Tabled for PaginatedDocumentList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -4915,8 +4891,6 @@ pub struct PaginatedDocumentTypeList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<DocumentType>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedDocumentTypeList {
@@ -4965,7 +4939,7 @@ impl crate::types::paginate::Pagination for PaginatedDocumentTypeList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedDocumentTypeList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -4980,11 +4954,6 @@ impl tabled::Tabled for PaginatedDocumentTypeList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -4994,7 +4963,6 @@ impl tabled::Tabled for PaginatedDocumentTypeList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5010,8 +4978,6 @@ pub struct PaginatedGroupList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<Group>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedGroupList {
@@ -5060,7 +5026,7 @@ impl crate::types::paginate::Pagination for PaginatedGroupList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedGroupList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5075,11 +5041,6 @@ impl tabled::Tabled for PaginatedGroupList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5089,7 +5050,6 @@ impl tabled::Tabled for PaginatedGroupList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5105,8 +5065,6 @@ pub struct PaginatedLogEntryList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<LogEntry>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedLogEntryList {
@@ -5155,7 +5113,7 @@ impl crate::types::paginate::Pagination for PaginatedLogEntryList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedLogEntryList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5170,11 +5128,6 @@ impl tabled::Tabled for PaginatedLogEntryList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5184,7 +5137,6 @@ impl tabled::Tabled for PaginatedLogEntryList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5200,8 +5152,6 @@ pub struct PaginatedMailAccountList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<MailAccount>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedMailAccountList {
@@ -5250,7 +5200,7 @@ impl crate::types::paginate::Pagination for PaginatedMailAccountList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedMailAccountList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5265,11 +5215,6 @@ impl tabled::Tabled for PaginatedMailAccountList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5279,7 +5224,6 @@ impl tabled::Tabled for PaginatedMailAccountList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5295,8 +5239,6 @@ pub struct PaginatedMailRuleList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<MailRule>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedMailRuleList {
@@ -5345,7 +5287,7 @@ impl crate::types::paginate::Pagination for PaginatedMailRuleList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedMailRuleList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5360,11 +5302,6 @@ impl tabled::Tabled for PaginatedMailRuleList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5374,7 +5311,6 @@ impl tabled::Tabled for PaginatedMailRuleList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5390,8 +5326,6 @@ pub struct PaginatedProcessedMailList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<ProcessedMail>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedProcessedMailList {
@@ -5440,7 +5374,7 @@ impl crate::types::paginate::Pagination for PaginatedProcessedMailList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedProcessedMailList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5455,11 +5389,6 @@ impl tabled::Tabled for PaginatedProcessedMailList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5469,7 +5398,6 @@ impl tabled::Tabled for PaginatedProcessedMailList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5485,8 +5413,6 @@ pub struct PaginatedSavedViewList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<SavedView>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedSavedViewList {
@@ -5535,7 +5461,7 @@ impl crate::types::paginate::Pagination for PaginatedSavedViewList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedSavedViewList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5550,11 +5476,6 @@ impl tabled::Tabled for PaginatedSavedViewList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5564,7 +5485,6 @@ impl tabled::Tabled for PaginatedSavedViewList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5580,8 +5500,6 @@ pub struct PaginatedShareLinkList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<ShareLink>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedShareLinkList {
@@ -5630,7 +5548,7 @@ impl crate::types::paginate::Pagination for PaginatedShareLinkList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedShareLinkList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5645,11 +5563,6 @@ impl tabled::Tabled for PaginatedShareLinkList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5659,7 +5572,6 @@ impl tabled::Tabled for PaginatedShareLinkList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5675,8 +5587,6 @@ pub struct PaginatedStoragePathList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<StoragePath>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedStoragePathList {
@@ -5725,7 +5635,7 @@ impl crate::types::paginate::Pagination for PaginatedStoragePathList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedStoragePathList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5740,11 +5650,6 @@ impl tabled::Tabled for PaginatedStoragePathList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5754,7 +5659,6 @@ impl tabled::Tabled for PaginatedStoragePathList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5770,8 +5674,6 @@ pub struct PaginatedTagList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<Tag>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedTagList {
@@ -5820,7 +5722,7 @@ impl crate::types::paginate::Pagination for PaginatedTagList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedTagList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5835,11 +5737,6 @@ impl tabled::Tabled for PaginatedTagList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5849,7 +5746,6 @@ impl tabled::Tabled for PaginatedTagList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5865,8 +5761,6 @@ pub struct PaginatedUserList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<User>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedUserList {
@@ -5915,7 +5809,7 @@ impl crate::types::paginate::Pagination for PaginatedUserList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedUserList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -5930,11 +5824,6 @@ impl tabled::Tabled for PaginatedUserList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -5944,7 +5833,6 @@ impl tabled::Tabled for PaginatedUserList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -5960,8 +5848,6 @@ pub struct PaginatedWorkflowActionList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<WorkflowAction>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedWorkflowActionList {
@@ -6010,7 +5896,7 @@ impl crate::types::paginate::Pagination for PaginatedWorkflowActionList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedWorkflowActionList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -6025,11 +5911,6 @@ impl tabled::Tabled for PaginatedWorkflowActionList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -6039,7 +5920,6 @@ impl tabled::Tabled for PaginatedWorkflowActionList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -6055,8 +5935,6 @@ pub struct PaginatedWorkflowList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<Workflow>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedWorkflowList {
@@ -6105,7 +5983,7 @@ impl crate::types::paginate::Pagination for PaginatedWorkflowList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedWorkflowList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -6120,11 +5998,6 @@ impl tabled::Tabled for PaginatedWorkflowList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -6134,7 +6007,6 @@ impl tabled::Tabled for PaginatedWorkflowList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
@@ -6150,8 +6022,6 @@ pub struct PaginatedWorkflowTriggerList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
     pub results: Vec<WorkflowTrigger>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub all: Option<Vec<i64>>,
 }
 
 impl std::fmt::Display for PaginatedWorkflowTriggerList {
@@ -6200,7 +6070,7 @@ impl crate::types::paginate::Pagination for PaginatedWorkflowTriggerList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedWorkflowTriggerList {
-    const LENGTH: usize = 5;
+    const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.count).into(),
@@ -6215,11 +6085,6 @@ impl tabled::Tabled for PaginatedWorkflowTriggerList {
                 String::new().into()
             },
             format!("{:?}", self.results).into(),
-            if let Some(all) = &self.all {
-                format!("{all:?}").into()
-            } else {
-                String::new().into()
-            },
         ]
     }
 
@@ -6229,7 +6094,6 @@ impl tabled::Tabled for PaginatedWorkflowTriggerList {
             "next".into(),
             "previous".into(),
             "results".into(),
-            "all".into(),
         ]
     }
 }
