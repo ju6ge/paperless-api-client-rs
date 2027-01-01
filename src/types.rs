@@ -10943,6 +10943,18 @@ pub struct PatchedWorkflowActionRequest {
     pub email: Option<WorkflowActionEmailRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook: Option<WorkflowActionWebhookRequest>,
+    #[doc = "Passwords to try when removing PDF protection. Separate with commas or new lines."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub passwords: Option<serde_json::Value>,
+    #[doc = "Which of the AI-suggested fields to apply to the document."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_suggestion_fields: Option<serde_json::Value>,
+    #[doc = "Create suggested tags, correspondents, document types and storage paths that do not already exist instead of skipping them."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_create_missing: Option<bool>,
+    #[doc = "Apply suggestions even if the document already has a value for that field. Tags are always added to, never replaced."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_overwrite_existing: Option<bool>,
 }
 
 impl std::fmt::Display for PatchedWorkflowActionRequest {
@@ -10957,7 +10969,7 @@ impl std::fmt::Display for PatchedWorkflowActionRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PatchedWorkflowActionRequest {
-    const LENGTH: usize = 33;
+    const LENGTH: usize = 37;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -11125,6 +11137,26 @@ impl tabled::Tabled for PatchedWorkflowActionRequest {
             } else {
                 String::new().into()
             },
+            if let Some(passwords) = &self.passwords {
+                format!("{passwords:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_suggestion_fields) = &self.ai_suggestion_fields {
+                format!("{ai_suggestion_fields:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_create_missing) = &self.ai_create_missing {
+                format!("{ai_create_missing:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_overwrite_existing) = &self.ai_overwrite_existing {
+                format!("{ai_overwrite_existing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -11163,6 +11195,10 @@ impl tabled::Tabled for PatchedWorkflowActionRequest {
             "remove_change_groups".into(),
             "email".into(),
             "webhook".into(),
+            "passwords".into(),
+            "ai_suggestion_fields".into(),
+            "ai_create_missing".into(),
+            "ai_overwrite_existing".into(),
         ]
     }
 }
@@ -11273,9 +11309,15 @@ pub struct PatchedWorkflowTriggerRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_custom_field_query: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_correspondents: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_correspondents: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -11312,7 +11354,7 @@ impl std::fmt::Display for PatchedWorkflowTriggerRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PatchedWorkflowTriggerRequest {
-    const LENGTH: usize = 24;
+    const LENGTH: usize = 27;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -11376,13 +11418,28 @@ impl tabled::Tabled for PatchedWorkflowTriggerRequest {
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_correspondents) = &self.filter_has_any_correspondents {
+                format!("{filter_has_any_correspondents:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_correspondents) = &self.filter_has_not_correspondents {
                 format!("{filter_has_not_correspondents:?}").into()
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_document_types) = &self.filter_has_any_document_types {
+                format!("{filter_has_any_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_document_types) = &self.filter_has_not_document_types {
                 format!("{filter_has_not_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(filter_has_any_storage_paths) = &self.filter_has_any_storage_paths {
+                format!("{filter_has_any_storage_paths:?}").into()
             } else {
                 String::new().into()
             },
@@ -11449,8 +11506,11 @@ impl tabled::Tabled for PatchedWorkflowTriggerRequest {
             "filter_has_all_tags".into(),
             "filter_has_not_tags".into(),
             "filter_custom_field_query".into(),
+            "filter_has_any_correspondents".into(),
             "filter_has_not_correspondents".into(),
+            "filter_has_any_document_types".into(),
             "filter_has_not_document_types".into(),
+            "filter_has_any_storage_paths".into(),
             "filter_has_not_storage_paths".into(),
             "filter_has_correspondent".into(),
             "filter_has_document_type".into(),
@@ -15369,6 +15429,18 @@ pub struct WorkflowAction {
     pub email: Option<WorkflowActionEmail>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook: Option<WorkflowActionWebhook>,
+    #[doc = "Passwords to try when removing PDF protection. Separate with commas or new lines."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub passwords: Option<serde_json::Value>,
+    #[doc = "Which of the AI-suggested fields to apply to the document."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_suggestion_fields: Option<serde_json::Value>,
+    #[doc = "Create suggested tags, correspondents, document types and storage paths that do not already exist instead of skipping them."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_create_missing: Option<bool>,
+    #[doc = "Apply suggestions even if the document already has a value for that field. Tags are always added to, never replaced."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_overwrite_existing: Option<bool>,
 }
 
 impl std::fmt::Display for WorkflowAction {
@@ -15383,7 +15455,7 @@ impl std::fmt::Display for WorkflowAction {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for WorkflowAction {
-    const LENGTH: usize = 33;
+    const LENGTH: usize = 37;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -15551,6 +15623,26 @@ impl tabled::Tabled for WorkflowAction {
             } else {
                 String::new().into()
             },
+            if let Some(passwords) = &self.passwords {
+                format!("{passwords:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_suggestion_fields) = &self.ai_suggestion_fields {
+                format!("{ai_suggestion_fields:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_create_missing) = &self.ai_create_missing {
+                format!("{ai_create_missing:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_overwrite_existing) = &self.ai_overwrite_existing {
+                format!("{ai_overwrite_existing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -15589,6 +15681,10 @@ impl tabled::Tabled for WorkflowAction {
             "remove_change_groups".into(),
             "email".into(),
             "webhook".into(),
+            "passwords".into(),
+            "ai_suggestion_fields".into(),
+            "ai_create_missing".into(),
+            "ai_overwrite_existing".into(),
         ]
     }
 }
@@ -15784,6 +15880,18 @@ pub struct WorkflowActionRequest {
     pub email: Option<WorkflowActionEmailRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook: Option<WorkflowActionWebhookRequest>,
+    #[doc = "Passwords to try when removing PDF protection. Separate with commas or new lines."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub passwords: Option<serde_json::Value>,
+    #[doc = "Which of the AI-suggested fields to apply to the document."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_suggestion_fields: Option<serde_json::Value>,
+    #[doc = "Create suggested tags, correspondents, document types and storage paths that do not already exist instead of skipping them."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_create_missing: Option<bool>,
+    #[doc = "Apply suggestions even if the document already has a value for that field. Tags are always added to, never replaced."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_overwrite_existing: Option<bool>,
 }
 
 impl std::fmt::Display for WorkflowActionRequest {
@@ -15798,7 +15906,7 @@ impl std::fmt::Display for WorkflowActionRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for WorkflowActionRequest {
-    const LENGTH: usize = 33;
+    const LENGTH: usize = 37;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -15966,6 +16074,26 @@ impl tabled::Tabled for WorkflowActionRequest {
             } else {
                 String::new().into()
             },
+            if let Some(passwords) = &self.passwords {
+                format!("{passwords:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_suggestion_fields) = &self.ai_suggestion_fields {
+                format!("{ai_suggestion_fields:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_create_missing) = &self.ai_create_missing {
+                format!("{ai_create_missing:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_overwrite_existing) = &self.ai_overwrite_existing {
+                format!("{ai_overwrite_existing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -16004,11 +16132,15 @@ impl tabled::Tabled for WorkflowActionRequest {
             "remove_change_groups".into(),
             "email".into(),
             "webhook".into(),
+            "passwords".into(),
+            "ai_suggestion_fields".into(),
+            "ai_create_missing".into(),
+            "ai_overwrite_existing".into(),
         ]
     }
 }
 
-#[doc = "* `1` - Assignment\n* `2` - Removal\n* `3` - Email\n* `4` - Webhook"]
+#[doc = "* `1` - Assignment\n* `2` - Removal\n* `3` - Email\n* `4` - Webhook\n* `5` - Password removal\n* `6` - Move to trash\n* `7` - Remote OCR\n* `8` - Apply AI suggestions"]
 #[derive(
     serde_repr :: Serialize_repr,
     serde_repr :: Deserialize_repr,
@@ -16031,6 +16163,14 @@ pub enum WorkflowActionTypeEnum {
     Email = 3,
     #[doc = "Webhook"]
     Webhook = 4,
+    #[doc = "Password removal"]
+    PasswordRemoval = 5,
+    #[doc = "Move to trash"]
+    MoveToTrash = 6,
+    #[doc = "Remote OCR"]
+    RemoteOCR = 7,
+    #[doc = "Apply AI suggestions"]
+    ApplyAISuggestions = 8,
 }
 
 #[derive(
@@ -16312,9 +16452,15 @@ pub struct WorkflowTrigger {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_custom_field_query: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_correspondents: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_correspondents: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -16351,7 +16497,7 @@ impl std::fmt::Display for WorkflowTrigger {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for WorkflowTrigger {
-    const LENGTH: usize = 24;
+    const LENGTH: usize = 27;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -16411,13 +16557,28 @@ impl tabled::Tabled for WorkflowTrigger {
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_correspondents) = &self.filter_has_any_correspondents {
+                format!("{filter_has_any_correspondents:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_correspondents) = &self.filter_has_not_correspondents {
                 format!("{filter_has_not_correspondents:?}").into()
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_document_types) = &self.filter_has_any_document_types {
+                format!("{filter_has_any_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_document_types) = &self.filter_has_not_document_types {
                 format!("{filter_has_not_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(filter_has_any_storage_paths) = &self.filter_has_any_storage_paths {
+                format!("{filter_has_any_storage_paths:?}").into()
             } else {
                 String::new().into()
             },
@@ -16484,8 +16645,11 @@ impl tabled::Tabled for WorkflowTrigger {
             "filter_has_all_tags".into(),
             "filter_has_not_tags".into(),
             "filter_custom_field_query".into(),
+            "filter_has_any_correspondents".into(),
             "filter_has_not_correspondents".into(),
+            "filter_has_any_document_types".into(),
             "filter_has_not_document_types".into(),
+            "filter_has_any_storage_paths".into(),
             "filter_has_not_storage_paths".into(),
             "filter_has_correspondent".into(),
             "filter_has_document_type".into(),
@@ -16563,9 +16727,15 @@ pub struct WorkflowTriggerRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_custom_field_query: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_correspondents: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_correspondents: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_document_types: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_has_any_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter_has_not_storage_paths: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -16602,7 +16772,7 @@ impl std::fmt::Display for WorkflowTriggerRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for WorkflowTriggerRequest {
-    const LENGTH: usize = 24;
+    const LENGTH: usize = 27;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(id) = &self.id {
@@ -16662,13 +16832,28 @@ impl tabled::Tabled for WorkflowTriggerRequest {
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_correspondents) = &self.filter_has_any_correspondents {
+                format!("{filter_has_any_correspondents:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_correspondents) = &self.filter_has_not_correspondents {
                 format!("{filter_has_not_correspondents:?}").into()
             } else {
                 String::new().into()
             },
+            if let Some(filter_has_any_document_types) = &self.filter_has_any_document_types {
+                format!("{filter_has_any_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(filter_has_not_document_types) = &self.filter_has_not_document_types {
                 format!("{filter_has_not_document_types:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(filter_has_any_storage_paths) = &self.filter_has_any_storage_paths {
+                format!("{filter_has_any_storage_paths:?}").into()
             } else {
                 String::new().into()
             },
@@ -16735,8 +16920,11 @@ impl tabled::Tabled for WorkflowTriggerRequest {
             "filter_has_all_tags".into(),
             "filter_has_not_tags".into(),
             "filter_custom_field_query".into(),
+            "filter_has_any_correspondents".into(),
             "filter_has_not_correspondents".into(),
+            "filter_has_any_document_types".into(),
             "filter_has_not_document_types".into(),
+            "filter_has_any_storage_paths".into(),
             "filter_has_not_storage_paths".into(),
             "filter_has_correspondent".into(),
             "filter_has_document_type".into(),
@@ -16750,7 +16938,7 @@ impl tabled::Tabled for WorkflowTriggerRequest {
     }
 }
 
-#[doc = "* `1` - Consumption Started\n* `2` - Document Added\n* `3` - Document Updated\n* `4` - Scheduled"]
+#[doc = "* `1` - Consumption Started\n* `2` - Document Added\n* `3` - Document Updated\n* `4` - Scheduled\n* `5` - Manual"]
 #[derive(
     serde_repr :: Serialize_repr,
     serde_repr :: Deserialize_repr,
@@ -16773,6 +16961,8 @@ pub enum WorkflowTriggerTypeEnum {
     DocumentUpdated = 3,
     #[doc = "Scheduled"]
     Scheduled = 4,
+    #[doc = "Manual"]
+    Manual = 5,
 }
 
 #[derive(
