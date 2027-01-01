@@ -4967,9 +4967,7 @@ pub struct MailAccount {
     pub id: i64,
     pub name: String,
     pub imap_server: String,
-    #[doc = "This is usually 143 for unencrypted and STARTTLS connections, and 993 for SSL connections."]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub imap_port: Option<i64>,
+    pub imap_port: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub imap_security: Option<ImapSecurityEnum>,
     pub username: String,
@@ -5007,11 +5005,7 @@ impl tabled::Tabled for MailAccount {
             format!("{:?}", self.id).into(),
             self.name.clone().into(),
             self.imap_server.clone().into(),
-            if let Some(imap_port) = &self.imap_port {
-                format!("{imap_port:?}").into()
-            } else {
-                String::new().into()
-            },
+            format!("{:?}", self.imap_port).into(),
             if let Some(imap_security) = &self.imap_security {
                 format!("{imap_security:?}").into()
             } else {
@@ -5109,9 +5103,7 @@ impl tabled::Tabled for MailAccountProcessResponse {
 pub struct MailAccountRequest {
     pub name: String,
     pub imap_server: String,
-    #[doc = "This is usually 143 for unencrypted and STARTTLS connections, and 993 for SSL connections."]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub imap_port: Option<i64>,
+    pub imap_port: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub imap_security: Option<ImapSecurityEnum>,
     pub username: String,
@@ -5124,7 +5116,7 @@ pub struct MailAccountRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub account_type: Option<AccountTypeEnum>,
     #[doc = "The expiration date of the refresh token. "]
@@ -5149,11 +5141,7 @@ impl tabled::Tabled for MailAccountRequest {
         vec![
             self.name.clone().into(),
             self.imap_server.clone().into(),
-            if let Some(imap_port) = &self.imap_port {
-                format!("{imap_port:?}").into()
-            } else {
-                String::new().into()
-            },
+            format!("{:?}", self.imap_port).into(),
             if let Some(imap_security) = &self.imap_security {
                 format!("{imap_security:?}").into()
             } else {
@@ -5300,6 +5288,9 @@ pub struct MailRule {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     pub user_can_change: bool,
+    #[doc = "If True, no further rules will be processed after this one if any document is queued."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stop_processing: Option<bool>,
 }
 
 impl std::fmt::Display for MailRule {
@@ -5314,7 +5305,7 @@ impl std::fmt::Display for MailRule {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for MailRule {
-    const LENGTH: usize = 26;
+    const LENGTH: usize = 27;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.id).into(),
@@ -5435,6 +5426,11 @@ impl tabled::Tabled for MailRule {
                 String::new().into()
             },
             format!("{:?}", self.user_can_change).into(),
+            if let Some(stop_processing) = &self.stop_processing {
+                format!("{stop_processing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -5466,6 +5462,7 @@ impl tabled::Tabled for MailRule {
             "pdf_layout".into(),
             "owner".into(),
             "user_can_change".into(),
+            "stop_processing".into(),
         ]
     }
 }
@@ -5554,7 +5551,10 @@ pub struct MailRuleRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
+    #[doc = "If True, no further rules will be processed after this one if any document is queued."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stop_processing: Option<bool>,
 }
 
 impl std::fmt::Display for MailRuleRequest {
@@ -5569,7 +5569,7 @@ impl std::fmt::Display for MailRuleRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for MailRuleRequest {
-    const LENGTH: usize = 25;
+    const LENGTH: usize = 26;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             self.name.clone().into(),
@@ -5693,6 +5693,11 @@ impl tabled::Tabled for MailRuleRequest {
             } else {
                 String::new().into()
             },
+            if let Some(stop_processing) = &self.stop_processing {
+                format!("{stop_processing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -5723,6 +5728,7 @@ impl tabled::Tabled for MailRuleRequest {
             "pdf_layout".into(),
             "owner".into(),
             "set_permissions".into(),
+            "stop_processing".into(),
         ]
     }
 }
@@ -9861,7 +9867,6 @@ pub struct PatchedMailAccountRequest {
     pub name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub imap_server: Option<String>,
-    #[doc = "This is usually 143 for unencrypted and STARTTLS connections, and 993 for SSL connections."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub imap_port: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -9878,7 +9883,7 @@ pub struct PatchedMailAccountRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub account_type: Option<AccountTypeEnum>,
     #[doc = "The expiration date of the refresh token. "]
@@ -10041,7 +10046,10 @@ pub struct PatchedMailRuleRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
+    #[doc = "If True, no further rules will be processed after this one if any document is queued."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stop_processing: Option<bool>,
 }
 
 impl std::fmt::Display for PatchedMailRuleRequest {
@@ -10056,7 +10064,7 @@ impl std::fmt::Display for PatchedMailRuleRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PatchedMailRuleRequest {
-    const LENGTH: usize = 25;
+    const LENGTH: usize = 26;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(name) = &self.name {
@@ -10188,6 +10196,11 @@ impl tabled::Tabled for PatchedMailRuleRequest {
             } else {
                 String::new().into()
             },
+            if let Some(stop_processing) = &self.stop_processing {
+                format!("{stop_processing:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -10218,6 +10231,7 @@ impl tabled::Tabled for PatchedMailRuleRequest {
             "pdf_layout".into(),
             "owner".into(),
             "set_permissions".into(),
+            "stop_processing".into(),
         ]
     }
 }
