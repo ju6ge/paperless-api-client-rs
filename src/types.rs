@@ -11195,6 +11195,28 @@ impl tabled::Tabled for Profile {
     }
 }
 
+#[doc = "* `no_template` - no_template"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+#[derive(Default)]
+pub enum ReasonEnum {
+    #[serde(rename = "no_template")]
+    #[display("no_template")]
+    #[default]
+    NoTemplate,
+}
+
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
@@ -11451,6 +11473,29 @@ impl tabled::Tabled for ReprocessDocumentsResult {
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["result".into(), "task_id".into()]
     }
+}
+
+#[doc = "* `OK` - OK\n* `skipped` - skipped"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ResultEnum {
+    #[serde(rename = "OK")]
+    #[display("OK")]
+    Ok,
+    #[serde(rename = "skipped")]
+    #[display("skipped")]
+    Skipped,
 }
 
 #[derive(
@@ -11728,6 +11773,188 @@ impl tabled::Tabled for RunTaskRequest {
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["task_type".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunZoneOcrDocumentsRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub template: Option<i64>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for RunZoneOcrDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunZoneOcrDocumentsRequest {
+    const LENGTH: usize = 6;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(template) = &self.template {
+                format!("{template:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
+            "template".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunZoneOcrDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for RunZoneOcrDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunZoneOcrDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunZoneOcrRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub template: Option<i64>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for RunZoneOcrRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunZoneOcrRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(template) = &self.template {
+                format!("{template:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["template".into(), "from_webui".into()]
+    }
+}
+
+#[doc = "The response of queueing zone OCR on one document."]
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunZoneOcrResponse {
+    #[doc = "OK when the run was queued, skipped when it was not.\n\n* `OK` - OK\n* `skipped` - skipped"]
+    pub result: ResultEnum,
+    #[doc = "The queued task. Absent when the run was skipped."]
+    pub task_id: String,
+    #[doc = "Present only when the run was skipped.\n\n* `no_template` - no_template"]
+    pub reason: ReasonEnum,
+}
+
+impl std::fmt::Display for RunZoneOcrResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunZoneOcrResponse {
+    const LENGTH: usize = 3;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.result).into(),
+            self.task_id.clone().into(),
+            format!("{:?}", self.reason).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into(), "reason".into()]
     }
 }
 

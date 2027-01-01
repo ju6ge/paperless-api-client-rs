@@ -1508,6 +1508,50 @@ impl Documents {
         }
     }
 
+    #[doc = "Perform a `POST` request to `/api/documents/{doc_id}/run-zone-ocr/`.\n\nQueue zone-based OCR extraction on this document, with the given\ntemplate or with every template that matches it. The file version\ngiven by the version parameter is run when it is not the root\ndocument. Responds with the task id, or skipped when no template\napplies.\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n- `version: Option<i64>`: File version ID. Defaults to the latest version.\n\n```rust,no_run\nasync fn example_documents_run_zone_ocr() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::RunZoneOcrResponse = client\n        .documents()\n        .run_zone_ocr(\n            4 as i64,\n            Some(4 as i64),\n            &paperless_api_client::types::RunZoneOcrRequest {\n                template: Some(4 as i64),\n                from_webui: true,\n            },\n        )\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn run_zone_ocr<'a>(
+        &'a self,
+        doc_id: i64,
+        version: Option<i64>,
+        body: &crate::types::RunZoneOcrRequest,
+    ) -> Result<crate::types::RunZoneOcrResponse, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!(
+                "{}/{}",
+                self.client.base_url,
+                "api/documents/{doc_id}/run-zone-ocr/".replace("{doc_id}", &format!("{doc_id}"))
+            ),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        let mut query_params = vec![];
+        if let Some(p) = version {
+            query_params.push(("version", format!("{p}")));
+        }
+
+        req = req.query(&query_params);
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
     #[doc = "Perform a `GET` request to `/api/documents/{doc_id}/share_links/`.\n\nView share links for the document\n\n**Parameters:**\n\n- `doc_id: &'astr` (required)\n\n```rust,no_run\nasync fn example_documents_share_links() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: Vec<paperless_api_client::types::DocumentShareLinksResponse> =\n        client.documents().share_links(\"some-string\").await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
@@ -2145,6 +2189,38 @@ impl Documents {
         }
 
         req = req.multipart(form);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `POST` request to `/api/documents/run_zone_ocr/`.\n\nRun OCR template zone extraction on selected documents\n\n```rust,no_run\nasync fn example_documents_run_zone_ocr_bulk() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::RunZoneOcrDocumentsResult = client\n        .documents()\n        .run_zone_ocr_bulk(&paperless_api_client::types::RunZoneOcrDocumentsRequest {\n            documents: Some(vec![4 as i64]),\n            all: true,\n            filters: Some(std::collections::HashMap::from([(\n                \"some-key\".to_string(),\n                serde_json::Value::String(\"some-string\".to_string()),\n            )])),\n            excluded_documents: Some(vec![4 as i64]),\n            template: Some(4 as i64),\n            from_webui: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn run_zone_ocr_bulk<'a>(
+        &'a self,
+        body: &crate::types::RunZoneOcrDocumentsRequest,
+    ) -> Result<crate::types::RunZoneOcrDocumentsResult, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!("{}/{}", self.client.base_url, "api/documents/run_zone_ocr/"),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
