@@ -2953,9 +2953,9 @@ impl tabled::Tabled for CorrespondentCounts {
 #[allow(non_snake_case)]
 pub struct SetPermissions {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub view: Option<View>,
+    pub view: Option<PermissionSet>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub change: Option<Change>,
+    pub change: Option<PermissionSet>,
 }
 
 impl std::fmt::Display for SetPermissions {
@@ -6248,7 +6248,7 @@ impl tabled::Tabled for MimeTypeCount {
     }
 }
 
-#[doc = "* `skip` - skip\n* `redo` - redo\n* `force` - force\n* `skip_noarchive` - skip_noarchive"]
+#[doc = "* `auto` - auto\n* `force` - force\n* `redo` - redo\n* `off` - off"]
 #[derive(
     serde :: Serialize,
     serde :: Deserialize,
@@ -6263,18 +6263,18 @@ impl tabled::Tabled for MimeTypeCount {
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
 pub enum ModeEnum {
-    #[serde(rename = "skip")]
-    #[display("skip")]
-    Skip,
-    #[serde(rename = "redo")]
-    #[display("redo")]
-    Redo,
+    #[serde(rename = "auto")]
+    #[display("auto")]
+    Auto,
     #[serde(rename = "force")]
     #[display("force")]
     Force,
-    #[serde(rename = "skip_noarchive")]
-    #[display("skip_noarchive")]
-    SkipNoarchive,
+    #[serde(rename = "redo")]
+    #[display("redo")]
+    Redo,
+    #[serde(rename = "off")]
+    #[display("off")]
+    Off,
     #[serde(rename = "")]
     #[display("")]
     Empty,
