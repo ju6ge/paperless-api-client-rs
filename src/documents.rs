@@ -1437,6 +1437,41 @@ impl Documents {
         }
     }
 
+    #[doc = "Perform a `GET` request to `/api/documents/{doc_id}/root/`.\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n\n```rust,no_run\nasync fn example_documents_root() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::DocumentRootResponse = client.documents().root(4 as i64).await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn root<'a>(
+        &'a self,
+        doc_id: i64,
+    ) -> Result<crate::types::DocumentRootResponse, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::GET,
+            format!(
+                "{}/{}",
+                self.client.base_url,
+                "api/documents/{doc_id}/root/".replace("{doc_id}", &format!("{doc_id}"))
+            ),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
     #[doc = "Perform a `GET` request to `/api/documents/{doc_id}/share_links/`.\n\nView share links for the document\n\n**Parameters:**\n\n- `doc_id: &'astr` (required)\n\n```rust,no_run\nasync fn example_documents_share_links() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: Vec<paperless_api_client::types::DocumentShareLinksResponse> =\n        client.documents().share_links(\"some-string\").await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
@@ -1542,18 +1577,176 @@ impl Documents {
         }
     }
 
-    #[doc = "Perform a `POST` request to `/api/documents/bulk_download/`.\n\n```rust,no_run\nasync fn example_documents_bulk_download_create() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::BulkDownload = client\n        .documents()\n        .bulk_download_create(&paperless_api_client::types::BulkDownloadRequest {\n            documents: vec![4 as i64],\n            content: Some(paperless_api_client::types::ContentEnum::Originals),\n            compression: Some(paperless_api_client::types::CompressionEnum::Bzip2),\n            follow_formatting: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `POST` request to `/api/documents/bulk_download/`.\n\nDownload multiple documents as a ZIP archive.\n\n```rust,no_run\nasync fn example_documents_bulk_download() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: bytes::Bytes = client\n        .documents()\n        .bulk_download(&paperless_api_client::types::BulkDownloadRequest {\n            documents: Some(vec![4 as i64]),\n            all: true,\n            filters: Some(std::collections::HashMap::from([(\n                \"some-key\".to_string(),\n                serde_json::Value::String(\"some-string\".to_string()),\n            )])),\n            excluded_documents: Some(vec![4 as i64]),\n            content: Some(paperless_api_client::types::ContentEnum::Originals),\n            compression: Some(paperless_api_client::types::CompressionEnum::Bzip2),\n            follow_formatting: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
-    pub async fn bulk_download_create<'a>(
+    pub async fn bulk_download<'a>(
         &'a self,
         body: &crate::types::BulkDownloadRequest,
-    ) -> Result<crate::types::BulkDownload, crate::types::error::Error> {
+    ) -> Result<bytes::Bytes, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::POST,
             format!(
                 "{}/{}",
                 self.client.base_url, "api/documents/bulk_download/"
+            ),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let bytes = resp.bytes().await?;
+            Ok(bytes)
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `POST` request to `/api/documents/bulk_edit/`.\n\nPerform a bulk edit operation on a list of documents\n\nSee <https://docs.paperless-ngx.com/api/#bulk-editing|Further documentation> for more information.\n\n```rust,no_run\nasync fn example_documents_bulk_edit() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::BulkEditDocumentsResult = client\n        .documents()\n        .bulk_edit(&paperless_api_client::types::BulkEditRequest {\n            documents: Some(vec![4 as i64]),\n            all: true,\n            filters: Some(std::collections::HashMap::from([(\n                \"some-key\".to_string(),\n                serde_json::Value::String(\"some-string\".to_string()),\n            )])),\n            excluded_documents: Some(vec![4 as i64]),\n            method: paperless_api_client::types::MethodEnum::Reprocess,\n            parameters: Some(std::collections::HashMap::from([(\n                \"some-key\".to_string(),\n                serde_json::Value::String(\"some-string\".to_string()),\n            )])),\n            from_webui: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn bulk_edit<'a>(
+        &'a self,
+        body: &crate::types::BulkEditRequest,
+    ) -> Result<crate::types::BulkEditDocumentsResult, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!("{}/{}", self.client.base_url, "api/documents/bulk_edit/"),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `POST` request to `/api/documents/delete/`.\n\nMove selected documents to trash\n\n```rust,no_run\nasync fn example_documents_delete() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::DeleteDocumentsResult = client\n        .documents()\n        .delete(&paperless_api_client::types::DeleteDocumentsRequest {\n            documents: Some(vec![4 as i64]),\n            all: true,\n            filters: Some(std::collections::HashMap::from([(\n                \"some-key\".to_string(),\n                serde_json::Value::String(\"some-string\".to_string()),\n            )])),\n            excluded_documents: Some(vec![4 as i64]),\n            from_webui: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn delete<'a>(
+        &'a self,
+        body: &crate::types::DeleteDocumentsRequest,
+    ) -> Result<crate::types::DeleteDocumentsResult, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!("{}/{}", self.client.base_url, "api/documents/delete/"),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `POST` request to `/api/documents/edit_pdf/`.\n\nPerform PDF edit operations on a selected document\n\n```rust,no_run\nasync fn example_documents_edit_pdf() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::EditPdfDocumentsResult = client\n        .documents()\n        .edit_pdf(&paperless_api_client::types::EditPdfDocumentsRequest {\n            documents: vec![4 as i64],\n            operations: vec![paperless_api_client::types::PdfEditOperationRequest {\n                page: 4 as i64,\n                rotate: Some(4 as i64),\n                doc: Some(4 as i64),\n            }],\n            delete_original: true,\n            update_document: true,\n            include_metadata: true,\n            source_mode: Some(\"some-string\".to_string()),\n            from_webui: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn edit_pdf<'a>(
+        &'a self,
+        body: &crate::types::EditPdfDocumentsRequest,
+    ) -> Result<crate::types::EditPdfDocumentsResult, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!("{}/{}", self.client.base_url, "api/documents/edit_pdf/"),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `POST` request to `/api/documents/merge/`.\n\nMerge selected documents into a new document\n\n```rust,no_run\nasync fn example_documents_merge() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::MergeDocumentsResult = client\n        .documents()\n        .merge(&paperless_api_client::types::MergeDocumentsRequest {\n            documents: vec![4 as i64],\n            metadata_document_id: Some(4 as i64),\n            delete_originals: true,\n            archive_fallback: true,\n            source_mode: Some(\"some-string\".to_string()),\n            from_webui: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn merge<'a>(
+        &'a self,
+        body: &crate::types::MergeDocumentsRequest,
+    ) -> Result<crate::types::MergeDocumentsResult, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!("{}/{}", self.client.base_url, "api/documents/merge/"),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `POST` request to `/api/documents/merge_as_versions/`.\n\nMerge selected documents as versions of a chosen root document\n\n```rust,no_run\nasync fn example_documents_merge_as_versions() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::MergeDocumentsAsVersionsResult = client\n        .documents()\n        .merge_as_versions(&paperless_api_client::types::MergeDocumentsAsVersionsRequest {\n            documents: vec![4 as i64],\n            root_document_id: 4 as i64,\n            from_webui: true,\n            version_label: Some(\"some-string\".to_string()),\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn merge_as_versions<'a>(
+        &'a self,
+        body: &crate::types::MergeDocumentsAsVersionsRequest,
+    ) -> Result<crate::types::MergeDocumentsAsVersionsResult, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!(
+                "{}/{}",
+                self.client.base_url, "api/documents/merge_as_versions/"
             ),
         );
         req = req.header("Authorization", format!("Token {}", self.client.token));
@@ -1577,16 +1770,83 @@ impl Documents {
         }
     }
 
-    #[doc = "Perform a `POST` request to `/api/documents/bulk_edit/`.\n\nPerform a bulk edit operation on a list of documents\n\nSee <https://docs.paperless-ngx.com/api/#bulk-editing|Further documentation> for more information.\n\n```rust,no_run\nasync fn example_documents_bulk_edit() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::BulkEditDocumentsResult = client\n        .documents()\n        .bulk_edit(&paperless_api_client::types::BulkEditRequest {\n            documents: Some(vec![4 as i64]),\n            all: true,\n            filters: Some(std::collections::HashMap::from([(\n                \"some-key\".to_string(),\n                serde_json::Value::String(\"some-string\".to_string()),\n            )])),\n            excluded_documents: Some(vec![4 as i64]),\n            method: paperless_api_client::types::MethodEnum::Reprocess,\n            parameters: Some(std::collections::HashMap::from([(\n                \"some-key\".to_string(),\n                serde_json::Value::String(\"some-string\".to_string()),\n            )])),\n            from_webui: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `POST` request to `/api/documents/remove_password/`.\n\nRemove password protection from selected PDFs\n\n```rust,no_run\nasync fn example_documents_remove_password() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::RemovePasswordDocumentsResult = client\n        .documents()\n        .remove_password(&paperless_api_client::types::RemovePasswordDocumentsRequest {\n            documents: vec![4 as i64],\n            password: \"some-string\".to_string(),\n            update_document: true,\n            delete_original: true,\n            include_metadata: true,\n            source_mode: Some(\"some-string\".to_string()),\n            from_webui: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
-    pub async fn bulk_edit<'a>(
+    pub async fn remove_password<'a>(
         &'a self,
-        body: &crate::types::BulkEditRequest,
-    ) -> Result<crate::types::BulkEditDocumentsResult, crate::types::error::Error> {
+        body: &crate::types::RemovePasswordDocumentsRequest,
+    ) -> Result<crate::types::RemovePasswordDocumentsResult, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::POST,
-            format!("{}/{}", self.client.base_url, "api/documents/bulk_edit/"),
+            format!(
+                "{}/{}",
+                self.client.base_url, "api/documents/remove_password/"
+            ),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `POST` request to `/api/documents/reprocess/`.\n\nReprocess selected documents\n\n```rust,no_run\nasync fn example_documents_reprocess() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::ReprocessDocumentsResult = client\n        .documents()\n        .reprocess(&paperless_api_client::types::ReprocessDocumentsRequest {\n            documents: Some(vec![4 as i64]),\n            all: true,\n            filters: Some(std::collections::HashMap::from([(\n                \"some-key\".to_string(),\n                serde_json::Value::String(\"some-string\".to_string()),\n            )])),\n            excluded_documents: Some(vec![4 as i64]),\n            remote_ocr: true,\n            from_webui: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn reprocess<'a>(
+        &'a self,
+        body: &crate::types::ReprocessDocumentsRequest,
+    ) -> Result<crate::types::ReprocessDocumentsResult, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!("{}/{}", self.client.base_url, "api/documents/reprocess/"),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `POST` request to `/api/documents/rotate/`.\n\nRotate one or more documents\n\n```rust,no_run\nasync fn example_documents_rotate() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::RotateDocumentsResult = client\n        .documents()\n        .rotate(&paperless_api_client::types::RotateDocumentsRequest {\n            documents: Some(vec![4 as i64]),\n            all: true,\n            filters: Some(std::collections::HashMap::from([(\n                \"some-key\".to_string(),\n                serde_json::Value::String(\"some-string\".to_string()),\n            )])),\n            excluded_documents: Some(vec![4 as i64]),\n            degrees: 4 as i64,\n            source_mode: Some(\"some-string\".to_string()),\n            from_webui: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn rotate<'a>(
+        &'a self,
+        body: &crate::types::RotateDocumentsRequest,
+    ) -> Result<crate::types::RotateDocumentsResult, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!("{}/{}", self.client.base_url, "api/documents/rotate/"),
         );
         req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
@@ -1715,13 +1975,13 @@ impl Documents {
         }
     }
 
-    #[doc = "Perform a `POST` request to `/api/documents/selection_data/`.\n\nGet selection data for the selected documents\n\n```rust,no_run\nasync fn example_documents_selection_data_create() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::SelectionData = client\n        .documents()\n        .selection_data_create(\n            vec![paperless_api_client::types::multipart::Attachment {\n                name: \"thing\".to_string(),\n                filepath: Some(\"myfile.json\".into()),\n                content_type: Some(\"application/json\".to_string()),\n                data: std::fs::read(\"myfile.json\").unwrap(),\n            }],\n            &paperless_api_client::types::DocumentListRequest {\n                documents: vec![4 as i64],\n            },\n        )\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `POST` request to `/api/documents/selection_data/`.\n\nGet selection data for the selected documents\n\n```rust,no_run\nasync fn example_documents_selection_data_create() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::SelectionData = client\n        .documents()\n        .selection_data_create(\n            vec![paperless_api_client::types::multipart::Attachment {\n                name: \"thing\".to_string(),\n                filepath: Some(\"myfile.json\".into()),\n                content_type: Some(\"application/json\".to_string()),\n                data: std::fs::read(\"myfile.json\").unwrap(),\n            }],\n            &paperless_api_client::types::DocumentSelectionRequest {\n                documents: Some(vec![4 as i64]),\n                all: true,\n                filters: Some(std::collections::HashMap::from([(\n                    \"some-key\".to_string(),\n                    serde_json::Value::String(\"some-string\".to_string()),\n                )])),\n                excluded_documents: Some(vec![4 as i64]),\n            },\n        )\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
     pub async fn selection_data_create<'a>(
         &'a self,
         attachments: Vec<crate::types::multipart::Attachment>,
-        body: &crate::types::DocumentListRequest,
+        body: &crate::types::DocumentSelectionRequest,
     ) -> Result<crate::types::SelectionData, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::POST,

@@ -1802,59 +1802,15 @@ impl tabled::Tabled for BasicUserRequest {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
-pub struct BulkDownload {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub content: Option<ContentEnum>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub compression: Option<CompressionEnum>,
-    #[serde(default)]
-    pub follow_formatting: bool,
-}
-
-impl std::fmt::Display for BulkDownload {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
-        write!(
-            f,
-            "{}",
-            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
-        )
-    }
-}
-
-#[cfg(feature = "tabled")]
-impl tabled::Tabled for BulkDownload {
-    const LENGTH: usize = 3;
-    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![
-            if let Some(content) = &self.content {
-                format!("{content:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(compression) = &self.compression {
-                format!("{compression:?}").into()
-            } else {
-                String::new().into()
-            },
-            format!("{:?}", self.follow_formatting).into(),
-        ]
-    }
-
-    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec![
-            "content".into(),
-            "compression".into(),
-            "follow_formatting".into(),
-        ]
-    }
-}
-
-#[derive(
-    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
-)]
-#[allow(non_snake_case)]
 pub struct BulkDownloadRequest {
-    pub documents: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content: Option<ContentEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1875,10 +1831,25 @@ impl std::fmt::Display for BulkDownloadRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for BulkDownloadRequest {
-    const LENGTH: usize = 4;
+    const LENGTH: usize = 7;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            format!("{:?}", self.documents).into(),
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(content) = &self.content {
                 format!("{content:?}").into()
             } else {
@@ -1896,6 +1867,9 @@ impl tabled::Tabled for BulkDownloadRequest {
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
             "content".into(),
             "compression".into(),
             "follow_formatting".into(),
@@ -3064,6 +3038,100 @@ impl tabled::Tabled for Database {
     }
 }
 
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DeleteDocumentsRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for DeleteDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DeleteDocumentsRequest {
+    const LENGTH: usize = 5;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DeleteDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for DeleteDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DeleteDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
 #[doc = "* `table` - Table\n* `smallCards` - Small Cards\n* `largeCards` - Large Cards"]
 #[derive(
     serde :: Serialize,
@@ -3294,36 +3362,6 @@ impl tabled::Tabled for Document {
     }
 }
 
-#[derive(
-    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
-)]
-#[allow(non_snake_case)]
-pub struct DocumentListRequest {
-    pub documents: Vec<i64>,
-}
-
-impl std::fmt::Display for DocumentListRequest {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
-        write!(
-            f,
-            "{}",
-            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
-        )
-    }
-}
-
-#[cfg(feature = "tabled")]
-impl tabled::Tabled for DocumentListRequest {
-    const LENGTH: usize = 1;
-    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![format!("{:?}", self.documents).into()]
-    }
-
-    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["documents".into()]
-    }
-}
-
 #[doc = "Adds update nested feature"]
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
@@ -3442,6 +3480,95 @@ impl tabled::Tabled for DocumentRequest {
             "set_permissions".into(),
             "custom_fields".into(),
             "remove_inbox_tags".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DocumentRootResponse {
+    pub root_id: i64,
+}
+
+impl std::fmt::Display for DocumentRootResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DocumentRootResponse {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![format!("{:?}", self.root_id).into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["root_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DocumentSelectionRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
+}
+
+impl std::fmt::Display for DocumentSelectionRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DocumentSelectionRequest {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
         ]
     }
 }
@@ -3676,6 +3803,98 @@ impl tabled::Tabled for DocumentTypeRequest {
             "owner".into(),
             "set_permissions".into(),
         ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct EditPdfDocumentsRequest {
+    pub documents: Vec<i64>,
+    pub operations: Vec<PdfEditOperationRequest>,
+    #[serde(default)]
+    pub delete_original: bool,
+    #[serde(default)]
+    pub update_document: bool,
+    #[serde(default)]
+    pub include_metadata: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_mode: Option<String>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for EditPdfDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for EditPdfDocumentsRequest {
+    const LENGTH: usize = 7;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.documents).into(),
+            format!("{:?}", self.operations).into(),
+            format!("{:?}", self.delete_original).into(),
+            format!("{:?}", self.update_document).into(),
+            format!("{:?}", self.include_metadata).into(),
+            if let Some(source_mode) = &self.source_mode {
+                format!("{source_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "operations".into(),
+            "delete_original".into(),
+            "update_document".into(),
+            "include_metadata".into(),
+            "source_mode".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct EditPdfDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for EditPdfDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for EditPdfDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
     }
 }
 
@@ -4829,6 +5048,179 @@ pub enum MatchingAlgorithm {
     FuzzyWord = 5,
     #[doc = "Automatic"]
     Automatic = 6,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct MergeDocumentsAsVersionsRequest {
+    pub documents: Vec<i64>,
+    pub root_document_id: i64,
+    #[serde(default)]
+    pub from_webui: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_label: Option<String>,
+}
+
+impl std::fmt::Display for MergeDocumentsAsVersionsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for MergeDocumentsAsVersionsRequest {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.documents).into(),
+            format!("{:?}", self.root_document_id).into(),
+            format!("{:?}", self.from_webui).into(),
+            if let Some(version_label) = &self.version_label {
+                format!("{version_label:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "root_document_id".into(),
+            "from_webui".into(),
+            "version_label".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct MergeDocumentsAsVersionsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for MergeDocumentsAsVersionsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for MergeDocumentsAsVersionsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct MergeDocumentsRequest {
+    pub documents: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metadata_document_id: Option<i64>,
+    #[serde(default)]
+    pub delete_originals: bool,
+    #[serde(default)]
+    pub archive_fallback: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_mode: Option<String>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for MergeDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for MergeDocumentsRequest {
+    const LENGTH: usize = 6;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.documents).into(),
+            if let Some(metadata_document_id) = &self.metadata_document_id {
+                format!("{metadata_document_id:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.delete_originals).into(),
+            format!("{:?}", self.archive_fallback).into(),
+            if let Some(source_mode) = &self.source_mode {
+                format!("{source_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "metadata_document_id".into(),
+            "delete_originals".into(),
+            "archive_fallback".into(),
+            "source_mode".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct MergeDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for MergeDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for MergeDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
 }
 
 #[derive(
@@ -10174,6 +10566,52 @@ impl tabled::Tabled for PatchedWorkflowTriggerRequest {
     }
 }
 
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PdfEditOperationRequest {
+    pub page: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rotate: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub doc: Option<i64>,
+}
+
+impl std::fmt::Display for PdfEditOperationRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PdfEditOperationRequest {
+    const LENGTH: usize = 3;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.page).into(),
+            if let Some(rotate) = &self.rotate {
+                format!("{rotate:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(doc) = &self.doc {
+                format!("{doc:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["page".into(), "rotate".into(), "doc".into()]
+    }
+}
+
 #[doc = "* `0` - System default\n* `1` - Text, then HTML\n* `2` - HTML, then text\n* `3` - HTML only\n* `4` - Text only"]
 #[derive(
     serde_repr :: Serialize_repr,
@@ -10549,6 +10987,301 @@ impl tabled::Tabled for ReleaseNotes {
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["version".into(), "releases".into(), "stars".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RemovePasswordDocumentsRequest {
+    pub documents: Vec<i64>,
+    pub password: String,
+    #[serde(default)]
+    pub update_document: bool,
+    #[serde(default)]
+    pub delete_original: bool,
+    #[serde(default)]
+    pub include_metadata: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_mode: Option<String>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for RemovePasswordDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RemovePasswordDocumentsRequest {
+    const LENGTH: usize = 7;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.documents).into(),
+            self.password.clone().into(),
+            format!("{:?}", self.update_document).into(),
+            format!("{:?}", self.delete_original).into(),
+            format!("{:?}", self.include_metadata).into(),
+            if let Some(source_mode) = &self.source_mode {
+                format!("{source_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "password".into(),
+            "update_document".into(),
+            "delete_original".into(),
+            "include_metadata".into(),
+            "source_mode".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RemovePasswordDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for RemovePasswordDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RemovePasswordDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ReprocessDocumentsRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub remote_ocr: bool,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for ReprocessDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ReprocessDocumentsRequest {
+    const LENGTH: usize = 6;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.remote_ocr).into(),
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
+            "remote_ocr".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ReprocessDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for ReprocessDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ReprocessDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RotateDocumentsRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
+    pub degrees: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_mode: Option<String>,
+    #[serde(default)]
+    pub from_webui: bool,
+}
+
+impl std::fmt::Display for RotateDocumentsRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RotateDocumentsRequest {
+    const LENGTH: usize = 7;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.degrees).into(),
+            if let Some(source_mode) = &self.source_mode {
+                format!("{source_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.from_webui).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
+            "degrees".into(),
+            "source_mode".into(),
+            "from_webui".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RotateDocumentsResult {
+    pub result: String,
+    pub task_id: String,
+}
+
+impl std::fmt::Display for RotateDocumentsResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RotateDocumentsResult {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.result.clone().into(), self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["result".into(), "task_id".into()]
     }
 }
 
