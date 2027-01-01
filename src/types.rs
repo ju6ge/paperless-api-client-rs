@@ -1690,6 +1690,35 @@ impl tabled::Tabled for ApplicationConfigurationRequest {
     }
 }
 
+#[doc = "* `auto` - auto\n* `always` - always\n* `never` - never"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ArchiveFileGenerationEnum {
+    #[serde(rename = "auto")]
+    #[display("auto")]
+    Auto,
+    #[serde(rename = "always")]
+    #[display("always")]
+    Always,
+    #[serde(rename = "never")]
+    #[display("never")]
+    Never,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
@@ -4913,6 +4942,61 @@ impl tabled::Tabled for Index {
     }
 }
 
+#[doc = "* `openai-like` - OpenAI-compatible\n* `ollama` - Ollama"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum LlmBackendEnum {
+    #[serde(rename = "openai-like")]
+    #[display("openai-like")]
+    OpenaiLike,
+    #[serde(rename = "ollama")]
+    #[display("ollama")]
+    Ollama,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[doc = "* `openai-like` - OpenAI-compatible\n* `huggingface` - Huggingface\n* `ollama` - Ollama"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum LlmEmbeddingBackendEnum {
+    #[serde(rename = "openai-like")]
+    #[display("openai-like")]
+    OpenaiLike,
+    #[serde(rename = "huggingface")]
+    #[display("huggingface")]
+    Huggingface,
+    #[serde(rename = "ollama")]
+    #[display("ollama")]
+    Ollama,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
@@ -6401,6 +6485,37 @@ pub enum ObjectTypeEnum {
     #[serde(rename = "storage_paths")]
     #[display("storage_paths")]
     StoragePaths,
+}
+
+#[doc = "The body of an error response from the OCR template actions."]
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrError {
+    pub error: String,
+}
+
+impl std::fmt::Display for OcrError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrError {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.error.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["error".into()]
+    }
 }
 
 #[derive(
@@ -11950,6 +12065,55 @@ impl tabled::Tabled for ReleaseNotes {
     }
 }
 
+#[doc = "* `azureai` - Azure AI Document Intelligence"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum RemoteOcrEngineEnum {
+    #[serde(rename = "azureai")]
+    #[display("azureai")]
+    Azureai,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[doc = "* `always` - All supported documents\n* `workflow_only` - Only when a workflow enables it"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum RemoteOcrModeEnum {
+    #[serde(rename = "always")]
+    #[display("always")]
+    Always,
+    #[serde(rename = "workflow_only")]
+    #[display("workflow_only")]
+    WorkflowOnly,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
@@ -12448,6 +12612,36 @@ impl tabled::Tabled for RunTask {
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunTaskError {
+    pub error: String,
+}
+
+impl std::fmt::Display for RunTaskError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunTaskError {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.error.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["error".into()]
     }
 }
 
