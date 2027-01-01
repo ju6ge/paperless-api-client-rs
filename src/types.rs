@@ -5935,6 +5935,40 @@ impl tabled::Tabled for MigrationStatus {
     }
 }
 
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct MimeTypeCount {
+    pub mime_type: String,
+    pub mime_type_count: i64,
+}
+
+impl std::fmt::Display for MimeTypeCount {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for MimeTypeCount {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.mime_type.clone().into(),
+            format!("{:?}", self.mime_type_count).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["mime_type".into(), "mime_type_count".into()]
+    }
+}
+
 #[doc = "* `skip` - skip\n* `redo` - redo\n* `force` - force\n* `skip_noarchive` - skip_noarchive"]
 #[derive(
     serde :: Serialize,
@@ -11656,6 +11690,40 @@ impl tabled::Tabled for ReleaseNotes {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct RemoteVersion {
+    pub version: String,
+    pub update_available: bool,
+}
+
+impl std::fmt::Display for RemoteVersion {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RemoteVersion {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.version.clone().into(),
+            format!("{:?}", self.update_available).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["version".into(), "update_available".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct RemovePasswordDocumentsRequest {
     pub documents: Vec<i64>,
     pub password: String,
@@ -13167,6 +13235,74 @@ pub enum SourcesEnum {
     MailFetch = 3,
     #[doc = "Web UI"]
     WebUI = 4,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct Statistics {
+    pub documents_total: i64,
+    #[serde(default)]
+    pub documents_inbox: Option<i64>,
+    #[doc = "The first inbox tag, kept for backwards compatibility"]
+    #[serde(default)]
+    pub inbox_tag: Option<i64>,
+    #[serde(default)]
+    pub inbox_tags: Option<Vec<i64>>,
+    pub document_file_type_counts: Vec<MimeTypeCount>,
+    pub character_count: i64,
+    pub tag_count: i64,
+    pub correspondent_count: i64,
+    pub document_type_count: i64,
+    pub storage_path_count: i64,
+    pub current_asn: i64,
+}
+
+impl std::fmt::Display for Statistics {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for Statistics {
+    const LENGTH: usize = 11;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.documents_total).into(),
+            format!("{:?}", self.documents_inbox).into(),
+            format!("{:?}", self.inbox_tag).into(),
+            format!("{:?}", self.inbox_tags).into(),
+            format!("{:?}", self.document_file_type_counts).into(),
+            format!("{:?}", self.character_count).into(),
+            format!("{:?}", self.tag_count).into(),
+            format!("{:?}", self.correspondent_count).into(),
+            format!("{:?}", self.document_type_count).into(),
+            format!("{:?}", self.storage_path_count).into(),
+            format!("{:?}", self.current_asn).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "documents_total".into(),
+            "documents_inbox".into(),
+            "inbox_tag".into(),
+            "inbox_tags".into(),
+            "document_file_type_counts".into(),
+            "character_count".into(),
+            "tag_count".into(),
+            "correspondent_count".into(),
+            "document_type_count".into(),
+            "storage_path_count".into(),
+            "current_asn".into(),
+        ]
+    }
 }
 
 #[derive(

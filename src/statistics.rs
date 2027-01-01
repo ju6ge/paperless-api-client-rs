@@ -11,13 +11,12 @@ impl Statistics {
         Self { client }
     }
 
-    #[doc = "Perform a `GET` request to `/api/statistics/`.\n\nGet statistics for the current user\n\n```rust,no_run\nasync fn example_statistics_retrieve() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: std::collections::HashMap<String, serde_json::Value> =\n        client.statistics().retrieve().await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `GET` request to `/api/statistics/`.\n\nGet statistics for the current user\n\n```rust,no_run\nasync fn example_statistics_retrieve() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::Statistics = client.statistics().retrieve().await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
     pub async fn retrieve<'a>(
         &'a self,
-    ) -> Result<std::collections::HashMap<String, serde_json::Value>, crate::types::error::Error>
-    {
+    ) -> Result<crate::types::Statistics, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/statistics/"),
