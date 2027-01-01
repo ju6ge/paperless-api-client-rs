@@ -84,6 +84,8 @@ mod methods;
 #[cfg(feature = "requests")]
 pub mod oauth;
 #[cfg(feature = "requests")]
+pub mod ocr_templates;
+#[cfg(feature = "requests")]
 pub mod processed_mail;
 #[cfg(feature = "requests")]
 pub mod profile;
@@ -415,6 +417,11 @@ impl Client {
     /// Return a reference to an interface that provides access to oauth operations.
     pub fn oauth(&self) -> oauth::Oauth {
         oauth::Oauth::new(self.clone())
+    }
+
+    /// Return a reference to an interface that provides access to ocr_templates operations.
+    pub fn ocr_templates(&self) -> ocr_templates::OcrTemplates {
+        ocr_templates::OcrTemplates::new(self.clone())
     }
 
     /// Return a reference to an interface that provides access to processed_mail operations.

@@ -4738,6 +4738,730 @@ pub enum ObjectTypeEnum {
     StoragePaths,
 }
 
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplate {
+    pub id: i64,
+    pub name: String,
+    #[serde(rename = "match", default, skip_serializing_if = "Option::is_none")]
+    pub match_: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matching_algorithm: Option<WorkflowTriggerMatchingAlgorithmEnum>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is_insensitive: Option<bool>,
+    #[doc = "Width of the image the zones were drawn on (px)"]
+    pub source_width: i64,
+    #[doc = "Height of the image the zones were drawn on (px)"]
+    pub source_height: i64,
+    #[doc = "Document used for previewing zones in the editor"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sample_document: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub combine_formats: Option<std::collections::HashMap<String, String>>,
+    pub created: chrono::DateTime<chrono::Utc>,
+    pub updated: chrono::DateTime<chrono::Utc>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zones: Option<Vec<OcrTemplateZone>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<i64>,
+    pub user_can_change: bool,
+}
+
+impl std::fmt::Display for OcrTemplate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplate {
+    const LENGTH: usize = 15;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            self.name.clone().into(),
+            if let Some(match_) = &self.match_ {
+                format!("{match_:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(matching_algorithm) = &self.matching_algorithm {
+                format!("{matching_algorithm:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(is_insensitive) = &self.is_insensitive {
+                format!("{is_insensitive:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.source_width).into(),
+            format!("{:?}", self.source_height).into(),
+            if let Some(sample_document) = &self.sample_document {
+                format!("{sample_document:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(enabled) = &self.enabled {
+                format!("{enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(combine_formats) = &self.combine_formats {
+                format!("{combine_formats:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.created).into(),
+            format!("{:?}", self.updated).into(),
+            if let Some(zones) = &self.zones {
+                format!("{zones:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(owner) = &self.owner {
+                format!("{owner:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.user_can_change).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "name".into(),
+            "match_".into(),
+            "matching_algorithm".into(),
+            "is_insensitive".into(),
+            "source_width".into(),
+            "source_height".into(),
+            "sample_document".into(),
+            "enabled".into(),
+            "combine_formats".into(),
+            "created".into(),
+            "updated".into(),
+            "zones".into(),
+            "owner".into(),
+            "user_can_change".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateRequest {
+    pub name: String,
+    #[serde(rename = "match", default, skip_serializing_if = "Option::is_none")]
+    pub match_: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matching_algorithm: Option<WorkflowTriggerMatchingAlgorithmEnum>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is_insensitive: Option<bool>,
+    #[doc = "Width of the image the zones were drawn on (px)"]
+    pub source_width: i64,
+    #[doc = "Height of the image the zones were drawn on (px)"]
+    pub source_height: i64,
+    #[doc = "Document used for previewing zones in the editor"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sample_document: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub combine_formats: Option<std::collections::HashMap<String, String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zones: Option<Vec<OcrTemplateZoneRequest>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_permissions: Option<SetPermissionsRequest>,
+}
+
+impl std::fmt::Display for OcrTemplateRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateRequest {
+    const LENGTH: usize = 12;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.name.clone().into(),
+            if let Some(match_) = &self.match_ {
+                format!("{match_:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(matching_algorithm) = &self.matching_algorithm {
+                format!("{matching_algorithm:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(is_insensitive) = &self.is_insensitive {
+                format!("{is_insensitive:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.source_width).into(),
+            format!("{:?}", self.source_height).into(),
+            if let Some(sample_document) = &self.sample_document {
+                format!("{sample_document:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(enabled) = &self.enabled {
+                format!("{enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(combine_formats) = &self.combine_formats {
+                format!("{combine_formats:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zones) = &self.zones {
+                format!("{zones:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(owner) = &self.owner {
+                format!("{owner:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(set_permissions) = &self.set_permissions {
+                format!("{set_permissions:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "name".into(),
+            "match_".into(),
+            "matching_algorithm".into(),
+            "is_insensitive".into(),
+            "source_width".into(),
+            "source_height".into(),
+            "sample_document".into(),
+            "enabled".into(),
+            "combine_formats".into(),
+            "zones".into(),
+            "owner".into(),
+            "set_permissions".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateTestRequest {
+    pub document: i64,
+    pub zone: OcrTemplateZoneTestRequest,
+}
+
+impl std::fmt::Display for OcrTemplateTestRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateTestRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.document).into(),
+            format!("{:?}", self.zone).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["document".into(), "zone".into()]
+    }
+}
+
+#[doc = "The extraction preview returned for an ad-hoc zone."]
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateTestResult {
+    #[serde(default)]
+    pub raw_text: Option<String>,
+    #[serde(default)]
+    pub value: Option<String>,
+    #[serde(default)]
+    pub regex: Option<String>,
+    #[doc = "Whether the value fully matches the regex, or null when not checked."]
+    #[serde(default)]
+    pub regex_match: Option<bool>,
+}
+
+impl std::fmt::Display for OcrTemplateTestResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateTestResult {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.raw_text).into(),
+            format!("{:?}", self.value).into(),
+            format!("{:?}", self.regex).into(),
+            format!("{:?}", self.regex_match).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "raw_text".into(),
+            "value".into(),
+            "regex".into(),
+            "regex_match".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateZone {
+    pub id: i64,
+    #[doc = "Descriptive name for this zone (e.g. 'Invoice Number')"]
+    pub name: String,
+    #[doc = "Where the extracted value is written: a custom field, or a built-in document field (title, ASN, created date)\n\n* `custom_field` - Custom field\n* `title` - Title\n* `asn` - Archive serial number\n* `created` - Date created"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target: Option<TargetEnum>,
+    #[doc = "Target custom field (only used when target is 'custom_field')"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_field: Option<i64>,
+    #[doc = "Page (1 = first, -1 = last; blank = first page)"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<i64>,
+    #[doc = "Left edge (px)"]
+    pub x: i64,
+    #[doc = "Top edge (px)"]
+    pub y: i64,
+    #[doc = "Zone width (px)"]
+    pub width: i64,
+    #[doc = "Zone height (px)"]
+    pub height: i64,
+    #[doc = "Tesseract language code(s), e.g. 'deu+eng'"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ocr_language: Option<String>,
+    #[doc = "* `none` - None\n* `strip` - Strip whitespace\n* `uppercase` - Uppercase\n* `lowercase` - Lowercase\n* `numeric` - Numeric only\n* `strip_punctuation` - Remove leading/trailing punctuation\n* `date` - Parse date\n* `qr_code` - Read QR/barcode"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transform: Option<TransformEnum>,
+    #[doc = "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank = auto-detect."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub date_format: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order: Option<i64>,
+    #[doc = "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_width: Option<i64>,
+    #[doc = "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_height: Option<i64>,
+    #[doc = "Optional regex pattern. Extracted text is only accepted if it fully matches."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validation_regex: Option<String>,
+}
+
+impl std::fmt::Display for OcrTemplateZone {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateZone {
+    const LENGTH: usize = 16;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            self.name.clone().into(),
+            if let Some(target) = &self.target {
+                format!("{target:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(custom_field) = &self.custom_field {
+                format!("{custom_field:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(page) = &self.page {
+                format!("{page:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.x).into(),
+            format!("{:?}", self.y).into(),
+            format!("{:?}", self.width).into(),
+            format!("{:?}", self.height).into(),
+            if let Some(ocr_language) = &self.ocr_language {
+                format!("{ocr_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(transform) = &self.transform {
+                format!("{transform:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(date_format) = &self.date_format {
+                format!("{date_format:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(order) = &self.order {
+                format!("{order:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_width) = &self.zone_source_width {
+                format!("{zone_source_width:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_height) = &self.zone_source_height {
+                format!("{zone_source_height:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(validation_regex) = &self.validation_regex {
+                format!("{validation_regex:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "name".into(),
+            "target".into(),
+            "custom_field".into(),
+            "page".into(),
+            "x".into(),
+            "y".into(),
+            "width".into(),
+            "height".into(),
+            "ocr_language".into(),
+            "transform".into(),
+            "date_format".into(),
+            "order".into(),
+            "zone_source_width".into(),
+            "zone_source_height".into(),
+            "validation_regex".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateZoneRequest {
+    #[doc = "Descriptive name for this zone (e.g. 'Invoice Number')"]
+    pub name: String,
+    #[doc = "Where the extracted value is written: a custom field, or a built-in document field (title, ASN, created date)\n\n* `custom_field` - Custom field\n* `title` - Title\n* `asn` - Archive serial number\n* `created` - Date created"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target: Option<TargetEnum>,
+    #[doc = "Target custom field (only used when target is 'custom_field')"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_field: Option<i64>,
+    #[doc = "Page (1 = first, -1 = last; blank = first page)"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<i64>,
+    #[doc = "Left edge (px)"]
+    pub x: i64,
+    #[doc = "Top edge (px)"]
+    pub y: i64,
+    #[doc = "Zone width (px)"]
+    pub width: i64,
+    #[doc = "Zone height (px)"]
+    pub height: i64,
+    #[doc = "Tesseract language code(s), e.g. 'deu+eng'"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ocr_language: Option<String>,
+    #[doc = "* `none` - None\n* `strip` - Strip whitespace\n* `uppercase` - Uppercase\n* `lowercase` - Lowercase\n* `numeric` - Numeric only\n* `strip_punctuation` - Remove leading/trailing punctuation\n* `date` - Parse date\n* `qr_code` - Read QR/barcode"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transform: Option<TransformEnum>,
+    #[doc = "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank = auto-detect."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub date_format: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order: Option<i64>,
+    #[doc = "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_width: Option<i64>,
+    #[doc = "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_height: Option<i64>,
+    #[doc = "Optional regex pattern. Extracted text is only accepted if it fully matches."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validation_regex: Option<String>,
+}
+
+impl std::fmt::Display for OcrTemplateZoneRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateZoneRequest {
+    const LENGTH: usize = 15;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.name.clone().into(),
+            if let Some(target) = &self.target {
+                format!("{target:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(custom_field) = &self.custom_field {
+                format!("{custom_field:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(page) = &self.page {
+                format!("{page:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.x).into(),
+            format!("{:?}", self.y).into(),
+            format!("{:?}", self.width).into(),
+            format!("{:?}", self.height).into(),
+            if let Some(ocr_language) = &self.ocr_language {
+                format!("{ocr_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(transform) = &self.transform {
+                format!("{transform:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(date_format) = &self.date_format {
+                format!("{date_format:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(order) = &self.order {
+                format!("{order:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_width) = &self.zone_source_width {
+                format!("{zone_source_width:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_height) = &self.zone_source_height {
+                format!("{zone_source_height:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(validation_regex) = &self.validation_regex {
+                format!("{validation_regex:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "name".into(),
+            "target".into(),
+            "custom_field".into(),
+            "page".into(),
+            "x".into(),
+            "y".into(),
+            "width".into(),
+            "height".into(),
+            "ocr_language".into(),
+            "transform".into(),
+            "date_format".into(),
+            "order".into(),
+            "zone_source_width".into(),
+            "zone_source_height".into(),
+            "validation_regex".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OcrTemplateZoneTestRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub x: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub y: Option<i64>,
+    pub width: i64,
+    pub height: i64,
+    #[doc = "Page (1 = first, -1 = last; blank = first page)"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<i64>,
+    #[doc = "Tesseract language code(s), e.g. 'deu+eng'"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ocr_language: Option<String>,
+    #[doc = "* `none` - None\n* `strip` - Strip whitespace\n* `uppercase` - Uppercase\n* `lowercase` - Lowercase\n* `numeric` - Numeric only\n* `strip_punctuation` - Remove leading/trailing punctuation\n* `date` - Parse date\n* `qr_code` - Read QR/barcode"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transform: Option<TransformEnum>,
+    #[doc = "Python strptime format for the 'Parse date' transform (e.g. %d.%m.%Y). Blank = auto-detect."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub date_format: Option<String>,
+    #[doc = "Optional regex pattern. Extracted text is only accepted if it fully matches."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validation_regex: Option<String>,
+    #[doc = "Width of the page image this zone was drawn on (px). Falls back to template source_width if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_width: Option<i64>,
+    #[doc = "Height of the page image this zone was drawn on (px). Falls back to template source_height if unset."]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_source_height: Option<i64>,
+}
+
+impl std::fmt::Display for OcrTemplateZoneTestRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OcrTemplateZoneTestRequest {
+    const LENGTH: usize = 12;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(name) = &self.name {
+                format!("{name:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(x) = &self.x {
+                format!("{x:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(y) = &self.y {
+                format!("{y:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.width).into(),
+            format!("{:?}", self.height).into(),
+            if let Some(page) = &self.page {
+                format!("{page:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ocr_language) = &self.ocr_language {
+                format!("{ocr_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(transform) = &self.transform {
+                format!("{transform:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(date_format) = &self.date_format {
+                format!("{date_format:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(validation_regex) = &self.validation_regex {
+                format!("{validation_regex:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_width) = &self.zone_source_width {
+                format!("{zone_source_width:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zone_source_height) = &self.zone_source_height {
+                format!("{zone_source_height:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "name".into(),
+            "x".into(),
+            "y".into(),
+            "width".into(),
+            "height".into(),
+            "page".into(),
+            "ocr_language".into(),
+            "transform".into(),
+            "date_format".into(),
+            "validation_regex".into(),
+            "zone_source_width".into(),
+            "zone_source_height".into(),
+        ]
+    }
+}
+
 #[doc = "* `set_permissions` - set_permissions\n* `delete` - delete"]
 #[derive(
     serde :: Serialize,
@@ -5464,6 +6188,93 @@ impl crate::types::paginate::Pagination for PaginatedMailRuleList {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PaginatedMailRuleList {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.count).into(),
+            if let Some(next) = &self.next {
+                format!("{next:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(previous) = &self.previous {
+                format!("{previous:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.results).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "count".into(),
+            "next".into(),
+            "previous".into(),
+            "results".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PaginatedOcrTemplateList {
+    pub count: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous: Option<String>,
+    pub results: Vec<OcrTemplate>,
+}
+
+impl std::fmt::Display for PaginatedOcrTemplateList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "requests")]
+impl crate::types::paginate::Pagination for PaginatedOcrTemplateList {
+    type Item = OcrTemplate;
+    fn has_more_pages(&self) -> bool {
+        self.next.is_some()
+    }
+
+    fn next_page_token(&self) -> Option<String> {
+        self.next.clone()
+    }
+
+    fn next_page(
+        &self,
+        req: reqwest::Request,
+    ) -> anyhow::Result<reqwest::Request, crate::types::error::Error> {
+        let mut req = req.try_clone().ok_or_else(|| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to clone request: {req:?}"
+            ))
+        })?;
+        *req.url_mut() = url::Url::parse(self.next.as_deref().unwrap_or("")).map_err(|_| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to parse url: {:?}",
+                self.next
+            ))
+        })?;
+        Ok(req)
+    }
+
+    fn items(&self) -> Vec<Self::Item> {
+        self.results.clone()
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PaginatedOcrTemplateList {
     const LENGTH: usize = 4;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
@@ -7343,6 +8154,136 @@ impl tabled::Tabled for PatchedMailRuleRequest {
             "attachment_type".into(),
             "consumption_scope".into(),
             "pdf_layout".into(),
+            "owner".into(),
+            "set_permissions".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct PatchedOcrTemplateRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(rename = "match", default, skip_serializing_if = "Option::is_none")]
+    pub match_: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matching_algorithm: Option<WorkflowTriggerMatchingAlgorithmEnum>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is_insensitive: Option<bool>,
+    #[doc = "Width of the image the zones were drawn on (px)"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_width: Option<i64>,
+    #[doc = "Height of the image the zones were drawn on (px)"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_height: Option<i64>,
+    #[doc = "Document used for previewing zones in the editor"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sample_document: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub combine_formats: Option<std::collections::HashMap<String, String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zones: Option<Vec<OcrTemplateZoneRequest>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_permissions: Option<SetPermissionsRequest>,
+}
+
+impl std::fmt::Display for PatchedOcrTemplateRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PatchedOcrTemplateRequest {
+    const LENGTH: usize = 12;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(name) = &self.name {
+                format!("{name:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(match_) = &self.match_ {
+                format!("{match_:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(matching_algorithm) = &self.matching_algorithm {
+                format!("{matching_algorithm:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(is_insensitive) = &self.is_insensitive {
+                format!("{is_insensitive:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(source_width) = &self.source_width {
+                format!("{source_width:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(source_height) = &self.source_height {
+                format!("{source_height:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(sample_document) = &self.sample_document {
+                format!("{sample_document:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(enabled) = &self.enabled {
+                format!("{enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(combine_formats) = &self.combine_formats {
+                format!("{combine_formats:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(zones) = &self.zones {
+                format!("{zones:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(owner) = &self.owner {
+                format!("{owner:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(set_permissions) = &self.set_permissions {
+                format!("{set_permissions:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "name".into(),
+            "match_".into(),
+            "matching_algorithm".into(),
+            "is_insensitive".into(),
+            "source_width".into(),
+            "source_height".into(),
+            "sample_document".into(),
+            "enabled".into(),
+            "combine_formats".into(),
+            "zones".into(),
             "owner".into(),
             "set_permissions".into(),
         ]
@@ -10182,6 +11123,35 @@ impl tabled::Tabled for TagRequest {
     }
 }
 
+#[doc = "* `custom_field` - Custom field\n* `title` - Title\n* `asn` - Archive serial number\n* `created` - Date created"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum TargetEnum {
+    #[serde(rename = "custom_field")]
+    #[display("custom_field")]
+    CustomField,
+    #[serde(rename = "title")]
+    #[display("title")]
+    Title,
+    #[serde(rename = "asn")]
+    #[display("asn")]
+    Asn,
+    #[serde(rename = "created")]
+    #[display("created")]
+    Created,
+}
+
 #[doc = "* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `check_sanity` - Check Sanity\n* `index_optimize` - Index Optimize"]
 #[derive(
     serde :: Serialize,
@@ -10544,6 +11514,47 @@ pub enum TasksViewTypeEnum {
     #[serde(rename = "manual_task")]
     #[display("manual_task")]
     ManualTask,
+}
+
+#[doc = "* `none` - None\n* `strip` - Strip whitespace\n* `uppercase` - Uppercase\n* `lowercase` - Lowercase\n* `numeric` - Numeric only\n* `strip_punctuation` - Remove leading/trailing punctuation\n* `date` - Parse date\n* `qr_code` - Read QR/barcode"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum TransformEnum {
+    #[serde(rename = "none")]
+    #[display("none")]
+    None,
+    #[serde(rename = "strip")]
+    #[display("strip")]
+    Strip,
+    #[serde(rename = "uppercase")]
+    #[display("uppercase")]
+    Uppercase,
+    #[serde(rename = "lowercase")]
+    #[display("lowercase")]
+    Lowercase,
+    #[serde(rename = "numeric")]
+    #[display("numeric")]
+    Numeric,
+    #[serde(rename = "strip_punctuation")]
+    #[display("strip_punctuation")]
+    StripPunctuation,
+    #[serde(rename = "date")]
+    #[display("date")]
+    Date,
+    #[serde(rename = "qr_code")]
+    #[display("qr_code")]
+    QrCode,
 }
 
 #[doc = "* `restore` - restore\n* `empty` - empty"]
