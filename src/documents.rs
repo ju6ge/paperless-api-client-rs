@@ -1577,6 +1577,127 @@ impl Documents {
         }
     }
 
+    #[doc = "Perform a `POST` request to `/api/documents/{doc_id}/update_version/`.\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n\n```rust,no_run\nasync fn example_documents_update_version() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: String = client\n        .documents()\n        .update_version(\n            vec![paperless_api_client::types::multipart::Attachment {\n                name: \"thing\".to_string(),\n                filepath: Some(\"myfile.json\".into()),\n                content_type: Some(\"application/json\".to_string()),\n                data: std::fs::read(\"myfile.json\").unwrap(),\n            }],\n            4 as i64,\n            &paperless_api_client::types::DocumentVersionRequest {\n                document: bytes::Bytes::from(\"some-string\"),\n                version_label: Some(\"some-string\".to_string()),\n            },\n        )\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn update_version<'a>(
+        &'a self,
+        attachments: Vec<crate::types::multipart::Attachment>,
+        doc_id: i64,
+        body: &crate::types::DocumentVersionRequest,
+    ) -> Result<String, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!(
+                "{}/{}",
+                self.client.base_url,
+                "api/documents/{doc_id}/update_version/"
+                    .replace("{doc_id}", &format!("{doc_id}"))
+            ),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        use std::convert::TryInto;
+        let mut form = reqwest::multipart::Form::new();
+        let mut json_part = reqwest::multipart::Part::text(serde_json::to_string(&body)?);
+        json_part = json_part.file_name(format!("{}.json", "body"));
+        json_part = json_part.mime_str("application/json")?;
+        form = form.part("body", json_part);
+        for attachment in attachments {
+            form = form.part(attachment.name.clone(), attachment.try_into()?);
+        }
+
+        req = req.multipart(form);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `DELETE` request to `/api/documents/{doc_id}/versions/{version_id}/`.\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n- `version_id: i64` (required)\n\n```rust,no_run\nasync fn example_documents_delete_version() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    client\n        .documents()\n        .delete_version(4 as i64, 4 as i64)\n        .await?;\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn delete_version<'a>(
+        &'a self,
+        doc_id: i64,
+        version_id: i64,
+    ) -> Result<(), crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::DELETE,
+            format!(
+                "{}/{}",
+                self.client.base_url,
+                "api/documents/{doc_id}/versions/{version_id}/"
+                    .replace("{doc_id}", &format!("{doc_id}"))
+                    .replace("{version_id}", &format!("{version_id}"))
+            ),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            Ok(())
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `PATCH` request to `/api/documents/{doc_id}/versions/{version_id}/`.\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n- `version_id: i64` (required)\n\n```rust,no_run\nasync fn example_documents_update_version_label() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::UpdateDocumentVersionLabelResult = client\n        .documents()\n        .update_version_label(\n            4 as i64,\n            4 as i64,\n            &paperless_api_client::types::PatchedDocumentVersionLabelRequest {\n                version_label: Some(\"some-string\".to_string()),\n            },\n        )\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn update_version_label<'a>(
+        &'a self,
+        doc_id: i64,
+        version_id: i64,
+        body: &crate::types::PatchedDocumentVersionLabelRequest,
+    ) -> Result<crate::types::UpdateDocumentVersionLabelResult, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::PATCH,
+            format!(
+                "{}/{}",
+                self.client.base_url,
+                "api/documents/{doc_id}/versions/{version_id}/"
+                    .replace("{doc_id}", &format!("{doc_id}"))
+                    .replace("{version_id}", &format!("{version_id}"))
+            ),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
     #[doc = "Perform a `POST` request to `/api/documents/bulk_download/`.\n\nDownload multiple documents as a ZIP archive.\n\n```rust,no_run\nasync fn example_documents_bulk_download() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: bytes::Bytes = client\n        .documents()\n        .bulk_download(&paperless_api_client::types::BulkDownloadRequest {\n            documents: Some(vec![4 as i64]),\n            all: true,\n            filters: Some(std::collections::HashMap::from([(\n                \"some-key\".to_string(),\n                serde_json::Value::String(\"some-string\".to_string()),\n            )])),\n            excluded_documents: Some(vec![4 as i64]),\n            content: Some(paperless_api_client::types::ContentEnum::Originals),\n            compression: Some(paperless_api_client::types::CompressionEnum::Bzip2),\n            follow_formatting: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]

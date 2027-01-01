@@ -3810,6 +3810,105 @@ impl tabled::Tabled for DocumentTypeRequest {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct DocumentVersionInfo {
+    pub id: i64,
+    pub added: chrono::DateTime<chrono::Utc>,
+    #[serde(default)]
+    pub version_index: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checksum: Option<String>,
+    pub is_root: bool,
+}
+
+impl std::fmt::Display for DocumentVersionInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DocumentVersionInfo {
+    const LENGTH: usize = 6;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            format!("{:?}", self.added).into(),
+            format!("{:?}", self.version_index).into(),
+            if let Some(version_label) = &self.version_label {
+                format!("{version_label:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(checksum) = &self.checksum {
+                format!("{checksum:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.is_root).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "added".into(),
+            "version_index".into(),
+            "version_label".into(),
+            "checksum".into(),
+            "is_root".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DocumentVersionRequest {
+    pub document: bytes::Bytes,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_label: Option<String>,
+}
+
+impl std::fmt::Display for DocumentVersionRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DocumentVersionRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.document).into(),
+            if let Some(version_label) = &self.version_label {
+                format!("{version_label:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["document".into(), "version_label".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct EditPdfDocumentsRequest {
     pub documents: Vec<i64>,
     pub operations: Vec<PdfEditOperationRequest>,
@@ -8915,6 +9014,41 @@ impl tabled::Tabled for PatchedDocumentTypeRequest {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct PatchedDocumentVersionLabelRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_label: Option<String>,
+}
+
+impl std::fmt::Display for PatchedDocumentVersionLabelRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PatchedDocumentVersionLabelRequest {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![if let Some(version_label) = &self.version_label {
+            format!("{version_label:?}").into()
+        } else {
+            String::new().into()
+        }]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["version_label".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct PatchedGroupRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -13503,6 +13637,66 @@ pub enum UnpaperCleanEnum {
     #[serde(rename = "")]
     #[display("")]
     Empty,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct UpdateDocumentVersionLabelResult {
+    pub id: i64,
+    pub added: chrono::DateTime<chrono::Utc>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checksum: Option<String>,
+    #[serde(default)]
+    pub version_index: Option<i64>,
+    pub is_root: bool,
+}
+
+impl std::fmt::Display for UpdateDocumentVersionLabelResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for UpdateDocumentVersionLabelResult {
+    const LENGTH: usize = 6;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            format!("{:?}", self.added).into(),
+            if let Some(version_label) = &self.version_label {
+                format!("{version_label:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(checksum) = &self.checksum {
+                format!("{checksum:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.version_index).into(),
+            format!("{:?}", self.is_root).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "added".into(),
+            "version_label".into(),
+            "checksum".into(),
+            "version_index".into(),
+            "is_root".into(),
+        ]
+    }
 }
 
 #[derive(
