@@ -6521,6 +6521,93 @@ impl tabled::Tabled for PaginatedSavedViewList {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct PaginatedShareLinkBundleList {
+    pub count: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous: Option<String>,
+    pub results: Vec<ShareLinkBundle>,
+}
+
+impl std::fmt::Display for PaginatedShareLinkBundleList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "requests")]
+impl crate::types::paginate::Pagination for PaginatedShareLinkBundleList {
+    type Item = ShareLinkBundle;
+    fn has_more_pages(&self) -> bool {
+        self.next.is_some()
+    }
+
+    fn next_page_token(&self) -> Option<String> {
+        self.next.clone()
+    }
+
+    fn next_page(
+        &self,
+        req: reqwest::Request,
+    ) -> anyhow::Result<reqwest::Request, crate::types::error::Error> {
+        let mut req = req.try_clone().ok_or_else(|| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to clone request: {req:?}"
+            ))
+        })?;
+        *req.url_mut() = url::Url::parse(self.next.as_deref().unwrap_or("")).map_err(|_| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to parse url: {:?}",
+                self.next
+            ))
+        })?;
+        Ok(req)
+    }
+
+    fn items(&self) -> Vec<Self::Item> {
+        self.results.clone()
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PaginatedShareLinkBundleList {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.count).into(),
+            if let Some(next) = &self.next {
+                format!("{next:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(previous) = &self.previous {
+                format!("{previous:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.results).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "count".into(),
+            "next".into(),
+            "previous".into(),
+            "results".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct PaginatedShareLinkList {
     pub count: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -9842,6 +9929,36 @@ impl tabled::Tabled for Profile {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct RebuildBundleError {
+    pub detail: String,
+}
+
+impl std::fmt::Display for RebuildBundleError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RebuildBundleError {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.detail.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["detail".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct ReleaseNotes {
     pub version: String,
     #[doc = "GitHub release objects"]
@@ -10559,6 +10676,160 @@ impl tabled::Tabled for ShareLink {
             "file_version".into(),
         ]
     }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ShareLinkBundle {
+    pub id: i64,
+    pub created: chrono::DateTime<chrono::Utc>,
+    #[serde(default)]
+    pub expiration: Option<chrono::DateTime<chrono::Utc>>,
+    pub slug: String,
+    #[doc = "* `archive` - Archive\n* `original` - Original"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_version: Option<FileVersionEnum>,
+    pub status: ShareLinkBundleStatusEnum,
+    #[serde(default)]
+    pub size_bytes: Option<i64>,
+    #[serde(default)]
+    pub last_error: Option<serde_json::Value>,
+    #[serde(default)]
+    pub built_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub documents: Vec<i64>,
+    pub document_count: i64,
+}
+
+impl std::fmt::Display for ShareLinkBundle {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ShareLinkBundle {
+    const LENGTH: usize = 11;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            format!("{:?}", self.created).into(),
+            format!("{:?}", self.expiration).into(),
+            self.slug.clone().into(),
+            if let Some(file_version) = &self.file_version {
+                format!("{file_version:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.status).into(),
+            format!("{:?}", self.size_bytes).into(),
+            format!("{:?}", self.last_error).into(),
+            format!("{:?}", self.built_at).into(),
+            format!("{:?}", self.documents).into(),
+            format!("{:?}", self.document_count).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "created".into(),
+            "expiration".into(),
+            "slug".into(),
+            "file_version".into(),
+            "status".into(),
+            "size_bytes".into(),
+            "last_error".into(),
+            "built_at".into(),
+            "documents".into(),
+            "document_count".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ShareLinkBundleRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expiration_days: Option<i64>,
+    #[doc = "* `archive` - Archive\n* `original` - Original"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_version: Option<FileVersionEnum>,
+    pub document_ids: Vec<i64>,
+}
+
+impl std::fmt::Display for ShareLinkBundleRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ShareLinkBundleRequest {
+    const LENGTH: usize = 3;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(expiration_days) = &self.expiration_days {
+                format!("{expiration_days:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(file_version) = &self.file_version {
+                format!("{file_version:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.document_ids).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "expiration_days".into(),
+            "file_version".into(),
+            "document_ids".into(),
+        ]
+    }
+}
+
+#[doc = "* `pending` - Pending\n* `processing` - Processing\n* `ready` - Ready\n* `failed` - Failed"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ShareLinkBundleStatusEnum {
+    #[serde(rename = "pending")]
+    #[display("pending")]
+    Pending,
+    #[serde(rename = "processing")]
+    #[display("processing")]
+    Processing,
+    #[serde(rename = "ready")]
+    #[display("ready")]
+    Ready,
+    #[serde(rename = "failed")]
+    #[display("failed")]
+    Failed,
 }
 
 #[derive(
@@ -13878,6 +14149,34 @@ impl tabled::Tabled for ProfileTotpCreateRequestBody {
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["secret".into(), "code".into()]
     }
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum Status {
+    #[serde(rename = "failed")]
+    #[display("failed")]
+    Failed,
+    #[serde(rename = "pending")]
+    #[display("pending")]
+    Pending,
+    #[serde(rename = "processing")]
+    #[display("processing")]
+    Processing,
+    #[serde(rename = "ready")]
+    #[display("ready")]
+    Ready,
 }
 
 #[derive(

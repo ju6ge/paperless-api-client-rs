@@ -98,6 +98,8 @@ pub mod saved_views;
 #[cfg(feature = "requests")]
 pub mod search;
 #[cfg(feature = "requests")]
+pub mod share_link_bundles;
+#[cfg(feature = "requests")]
 pub mod share_links;
 #[cfg(feature = "requests")]
 pub mod statistics;
@@ -454,6 +456,11 @@ impl Client {
     /// Return a reference to an interface that provides access to search operations.
     pub fn search(&self) -> search::Search {
         search::Search::new(self.clone())
+    }
+
+    /// Return a reference to an interface that provides access to share_link_bundles operations.
+    pub fn share_link_bundles(&self) -> share_link_bundles::ShareLinkBundles {
+        share_link_bundles::ShareLinkBundles::new(self.clone())
     }
 
     /// Return a reference to an interface that provides access to share_links operations.
