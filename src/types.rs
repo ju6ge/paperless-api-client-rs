@@ -10350,7 +10350,7 @@ pub struct PatchedStoragePathRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for PatchedStoragePathRequest {
@@ -13303,7 +13303,7 @@ pub struct StoragePathRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub set_permissions: Option<SetPermissions>,
+    pub set_permissions: Option<SetPermissionsRequest>,
 }
 
 impl std::fmt::Display for StoragePathRequest {
@@ -13363,6 +13363,40 @@ impl tabled::Tabled for StoragePathRequest {
         ]
     }
 }
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct StoragePathTestRequest {
+    pub path: String,
+    pub document: i64,
+}
+
+impl std::fmt::Display for StoragePathTestRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for StoragePathTestRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.path.clone().into(),
+            format!("{:?}", self.document).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["path".into(), "document".into()]
+    }
+}
+
 
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
