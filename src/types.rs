@@ -5666,11 +5666,13 @@ pub enum ModeEnum {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
-pub struct NoteCreateRequestRequest {
+pub struct NoteCreateRequest {
     pub note: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub format: Option<NoteFormatEnum>,
 }
 
-impl std::fmt::Display for NoteCreateRequestRequest {
+impl std::fmt::Display for NoteCreateRequest {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
         write!(
             f,
@@ -5681,15 +5683,45 @@ impl std::fmt::Display for NoteCreateRequestRequest {
 }
 
 #[cfg(feature = "tabled")]
-impl tabled::Tabled for NoteCreateRequestRequest {
-    const LENGTH: usize = 1;
+impl tabled::Tabled for NoteCreateRequest {
+    const LENGTH: usize = 2;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![self.note.clone().into()]
+        vec![
+            self.note.clone().into(),
+            if let Some(format) = &self.format {
+                format!("{format:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["note".into()]
+        vec!["note".into(), "format".into()]
     }
+}
+
+#[doc = "* `plain` - Plain\n* `markdown` - Markdown"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum NoteFormatEnum {
+    #[serde(rename = "plain")]
+    #[display("plain")]
+    Plain,
+    #[serde(rename = "markdown")]
+    #[display("markdown")]
+    Markdown,
 }
 
 #[derive(
@@ -5701,6 +5733,9 @@ pub struct Notes {
     #[doc = "Note for the document"]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    #[doc = "* `plain` - Plain\n* `markdown` - Markdown"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub format: Option<NoteFormatEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub created: Option<chrono::DateTime<chrono::Utc>>,
     pub user: BasicUser,
@@ -5718,12 +5753,17 @@ impl std::fmt::Display for Notes {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for Notes {
-    const LENGTH: usize = 4;
+    const LENGTH: usize = 5;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.id).into(),
             if let Some(note) = &self.note {
                 format!("{note:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(format) = &self.format {
+                format!("{format:?}").into()
             } else {
                 String::new().into()
             },
@@ -5737,7 +5777,13 @@ impl tabled::Tabled for Notes {
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["id".into(), "note".into(), "created".into(), "user".into()]
+        vec![
+            "id".into(),
+            "note".into(),
+            "format".into(),
+            "created".into(),
+            "user".into(),
+        ]
     }
 }
 
@@ -5749,6 +5795,9 @@ pub struct NotesRequest {
     #[doc = "Note for the document"]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    #[doc = "* `plain` - Plain\n* `markdown` - Markdown"]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub format: Option<NoteFormatEnum>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub created: Option<chrono::DateTime<chrono::Utc>>,
 }
@@ -5765,11 +5814,16 @@ impl std::fmt::Display for NotesRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for NotesRequest {
-    const LENGTH: usize = 2;
+    const LENGTH: usize = 3;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(note) = &self.note {
                 format!("{note:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(format) = &self.format {
+                format!("{format:?}").into()
             } else {
                 String::new().into()
             },
@@ -5782,7 +5836,7 @@ impl tabled::Tabled for NotesRequest {
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["note".into(), "created".into()]
+        vec!["note".into(), "format".into(), "created".into()]
     }
 }
 

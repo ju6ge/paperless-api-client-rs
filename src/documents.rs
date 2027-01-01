@@ -1112,42 +1112,6 @@ impl Documents {
         }
     }
 
-    #[doc = "Perform a `POST` request to `/api/documents/{doc_id}/email/`.\n\nEmail the document to one or more recipients as an attachment.\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n\n**NOTE:** This operation is marked as deprecated.\n\n```rust,no_run\nasync fn example_documents_email_create() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::EmailDocumentResponse = client\n        .documents()\n        .email_create(\n            4 as i64,\n            &paperless_api_client::types::EmailDocumentRequestRequest {\n                addresses: \"some-string\".to_string(),\n                subject: \"some-string\".to_string(),\n                message: \"some-string\".to_string(),\n                use_archive_version: true,\n            },\n        )\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
-    #[tracing::instrument]
-    #[allow(non_snake_case)]
-    pub async fn email_create<'a>(
-        &'a self,
-        doc_id: i64,
-        body: &crate::types::EmailDocumentRequestRequest,
-    ) -> Result<crate::types::EmailDocumentResponse, crate::types::error::Error> {
-        let mut req = self.client.client.request(
-            http::Method::POST,
-            format!(
-                "{}/{}",
-                self.client.base_url,
-                "api/documents/{doc_id}/email/".replace("{doc_id}", &format!("{doc_id}"))
-            ),
-        );
-        req = req.header("Authorization", format!("Token {}", self.client.token));
-        req = req.json(body);
-        let resp = req.send().await?;
-        let status = resp.status();
-        if status.is_success() {
-            let text = resp.text().await.unwrap_or_default();
-            serde_json::from_str(&text).map_err(|err| {
-                crate::types::error::Error::from_serde_error(
-                    format_serde_error::SerdeError::new(text.to_string(), err),
-                    status,
-                )
-            })
-        } else {
-            let text = resp.text().await.unwrap_or_default();
-            Err(crate::types::error::Error::Server {
-                body: text.to_string(),
-                status,
-            })
-        }
-    }
 
     #[doc = "Perform a `GET` request to `/api/documents/{doc_id}/history/`.\n\nView the document history\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n- `page: Option<i64>`: A page number within the paginated result set.\n- `page_size: Option<i64>`: Number of results to return per page.\n\n```rust,no_run\nuse futures_util::TryStreamExt;\nasync fn example_documents_history_list_stream() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let mut documents = client.documents();\n    let mut stream = documents.history_list_stream(4 as i64, Some(4 as i64));\n    loop {\n        match stream.try_next().await {\n            Ok(Some(item)) => {\n                println!(\"{:?}\", item);\n            }\n            Ok(None) => {\n                break;\n            }\n            Err(err) => {\n                return Err(err.into());\n            }\n        }\n    }\n\n    Ok(())\n}\n```"]
     #[tracing::instrument]
@@ -1352,14 +1316,14 @@ impl Documents {
         }
     }
 
-    #[doc = "Perform a `POST` request to `/api/documents/{doc_id}/notes/`.\n\nView, add, or delete notes for the document\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n- `id: Option<i64>`: Note ID to delete (used only for DELETE requests)\n\n```rust,no_run\nasync fn example_documents_notes_create() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: Vec<paperless_api_client::types::Notes> = client\n        .documents()\n        .notes_create(\n            4 as i64,\n            Some(4 as i64),\n            &paperless_api_client::types::NoteCreateRequestRequest {\n                note: \"some-string\".to_string(),\n            },\n        )\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `POST` request to `/api/documents/{doc_id}/notes/`.\n\nView, add, or delete notes for the document\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n- `id: Option<i64>`: Note ID to delete (used only for DELETE requests)\n\n```rust,no_run\nasync fn example_documents_notes_create() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: Vec<paperless_api_client::types::Notes> = client\n        .documents()\n        .notes_create(\n            4 as i64,\n            Some(4 as i64),\n            &paperless_api_client::types::NoteCreateRequest {\n                note: \"some-string\".to_string(),\n                format: Some(paperless_api_client::types::NoteFormatEnum::Markdown),\n            },\n        )\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
     pub async fn notes_create<'a>(
         &'a self,
         doc_id: i64,
         id: Option<i64>,
-        body: &crate::types::NoteCreateRequestRequest,
+        body: &crate::types::NoteCreateRequest,
     ) -> Result<Vec<crate::types::Notes>, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::POST,
@@ -1936,6 +1900,38 @@ impl Documents {
         }
     }
 
+    #[doc = "Perform a `POST` request to `/api/documents/email/`.\n\nEmail one or more documents as attachments to one or more recipients.\n\n```rust,no_run\nasync fn example_documents_email_documents() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::EmailDocumentsResponse = client\n        .documents()\n        .email_documents(&paperless_api_client::types::EmailRequest {\n            documents: vec![4 as i64],\n            addresses: \"some-string\".to_string(),\n            subject: \"some-string\".to_string(),\n            message: \"some-string\".to_string(),\n            use_archive_version: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn email_documents<'a>(
+        &'a self,
+        body: &crate::types::EmailRequest,
+    ) -> Result<crate::types::EmailDocumentsResponse, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!("{}/{}", self.client.base_url, "api/documents/email/"),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
     #[doc = "Perform a `POST` request to `/api/documents/merge/`.\n\nMerge selected documents into a new document\n\n```rust,no_run\nasync fn example_documents_merge() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::MergeDocumentsResult = client\n        .documents()\n        .merge(&paperless_api_client::types::MergeDocumentsRequest {\n            documents: vec![4 as i64],\n            metadata_document_id: Some(4 as i64),\n            delete_originals: true,\n            archive_fallback: true,\n            source_mode: Some(\"some-string\".to_string()),\n            from_webui: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
@@ -2102,16 +2098,21 @@ impl Documents {
         }
     }
 
-    #[doc = "Perform a `POST` request to `/api/documents/email/`.\n\nEmail one or more documents as attachments to one or more recipients.\n\n```rust,no_run\nasync fn example_documents_email() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::EmailDocumentsResponse = client\n        .documents()\n        .email(&paperless_api_client::types::EmailRequest {\n            documents: vec![4 as i64],\n            addresses: \"some-string\".to_string(),\n            subject: \"some-string\".to_string(),\n            message: \"some-string\".to_string(),\n            use_archive_version: true,\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `POST` request to `/api/documents/{doc_id}/email/`.\n\nEmail the document to one or more recipients as an attachment.\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n\n**NOTE:** This operation is marked as deprecated.\n\n```rust,no_run\nasync fn example_documents_email() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::EmailDocumentResponse = client\n        .documents()\n        .email(\n            4 as i64,\n            &paperless_api_client::types::EmailDocumentRequestRequest {\n                addresses: \"some-string\".to_string(),\n                subject: \"some-string\".to_string(),\n                message: \"some-string\".to_string(),\n                use_archive_version: true,\n            },\n        )\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
     pub async fn email<'a>(
         &'a self,
-        body: &crate::types::EmailRequest,
-    ) -> Result<crate::types::EmailDocumentsResponse, crate::types::error::Error> {
+        doc_id: i64,
+        body: &crate::types::EmailDocumentRequestRequest,
+    ) -> Result<crate::types::EmailDocumentResponse, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::POST,
-            format!("{}/{}", self.client.base_url, "api/documents/email/"),
+            format!(
+                "{}/{}",
+                self.client.base_url,
+                "api/documents/{doc_id}/email/".replace("{doc_id}", &format!("{doc_id}"))
+            ),
         );
         req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
