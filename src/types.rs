@@ -480,6 +480,68 @@ pub mod error {
     }
 }
 
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct Aisuggestions {
+    #[serde(default)]
+    pub title: Option<String>,
+    pub correspondents: Vec<i64>,
+    pub suggested_correspondents: Vec<String>,
+    pub tags: Vec<i64>,
+    pub suggested_tags: Vec<String>,
+    pub document_types: Vec<i64>,
+    pub suggested_document_types: Vec<String>,
+    pub storage_paths: Vec<i64>,
+    pub suggested_storage_paths: Vec<String>,
+    pub dates: Vec<String>,
+}
+
+impl std::fmt::Display for Aisuggestions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for Aisuggestions {
+    const LENGTH: usize = 10;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.title).into(),
+            format!("{:?}", self.correspondents).into(),
+            format!("{:?}", self.suggested_correspondents).into(),
+            format!("{:?}", self.tags).into(),
+            format!("{:?}", self.suggested_tags).into(),
+            format!("{:?}", self.document_types).into(),
+            format!("{:?}", self.suggested_document_types).into(),
+            format!("{:?}", self.storage_paths).into(),
+            format!("{:?}", self.suggested_storage_paths).into(),
+            format!("{:?}", self.dates).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "title".into(),
+            "correspondents".into(),
+            "suggested_correspondents".into(),
+            "tags".into(),
+            "suggested_tags".into(),
+            "document_types".into(),
+            "suggested_document_types".into(),
+            "storage_paths".into(),
+            "suggested_storage_paths".into(),
+            "dates".into(),
+        ]
+    }
+}
+
 #[doc = "* `1` - IMAP\n* `2` - Gmail OAuth\n* `3` - Outlook OAuth"]
 #[derive(
     serde_repr :: Serialize_repr,
@@ -2085,6 +2147,83 @@ impl tabled::Tabled for BulkEditResult {
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["result".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ChatStreaming {
+    pub q: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub document_id: Option<i64>,
+}
+
+impl std::fmt::Display for ChatStreaming {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ChatStreaming {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.q.clone().into(),
+            if let Some(document_id) = &self.document_id {
+                format!("{document_id:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["q".into(), "document_id".into()]
+    }
+}
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ChatStreamingRequest {
+    pub q: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub document_id: Option<i64>,
+}
+
+impl std::fmt::Display for ChatStreamingRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ChatStreamingRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.q.clone().into(),
+            if let Some(document_id) = &self.document_id {
+                format!("{document_id:?}").into()
+            } else {
+                String::new().into()
+            },
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["q".into(), "document_id".into()]
     }
 }
 

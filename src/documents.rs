@@ -1034,6 +1034,42 @@ impl Documents {
         }
     }
 
+    #[doc = "Perform a `GET` request to `/api/documents/{doc_id}/ai_suggestions/`.\n\nView AI suggestions for the document\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n\n```rust,no_run\nasync fn example_documents_ai_suggestions_retrieve() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::Aisuggestions =\n        client.documents().ai_suggestions_retrieve(4 as i64).await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn ai_suggestions_retrieve<'a>(
+        &'a self,
+        doc_id: i64,
+    ) -> Result<crate::types::Aisuggestions, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::GET,
+            format!(
+                "{}/{}",
+                self.client.base_url,
+                "api/documents/{doc_id}/ai_suggestions/"
+                    .replace("{doc_id}", &format!("{doc_id}"))
+            ),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
     #[doc = "Perform a `GET` request to `/api/documents/{doc_id}/download/`.\n\nDownload the document\n\n**Parameters:**\n\n- `doc_id: i64`: A unique integer value identifying this document. (required)\n- `original: Option<bool>`\n\n```rust,no_run\nasync fn example_documents_download_retrieve() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: bytes::Bytes = client\n        .documents()\n        .download_retrieve(4 as i64, Some(true))\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
@@ -1738,6 +1774,38 @@ impl Documents {
         let mut req = self.client.client.request(
             http::Method::POST,
             format!("{}/{}", self.client.base_url, "api/documents/bulk_edit/"),
+        );
+        req = req.header("Authorization", format!("Token {}", self.client.token));
+        req = req.json(body);
+        let resp = req.send().await?;
+        let status = resp.status();
+        if status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            serde_json::from_str(&text).map_err(|err| {
+                crate::types::error::Error::from_serde_error(
+                    format_serde_error::SerdeError::new(text.to_string(), err),
+                    status,
+                )
+            })
+        } else {
+            let text = resp.text().await.unwrap_or_default();
+            Err(crate::types::error::Error::Server {
+                body: text.to_string(),
+                status,
+            })
+        }
+    }
+
+    #[doc = "Perform a `POST` request to `/api/documents/chat/`.\n\n```rust,no_run\nasync fn example_documents_chat_create() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::ChatStreaming = client\n        .documents()\n        .chat_create(&paperless_api_client::types::ChatStreamingRequest {\n            q: \"some-string\".to_string(),\n            document_id: Some(4 as i64),\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[tracing::instrument]
+    #[allow(non_snake_case)]
+    pub async fn chat_create<'a>(
+        &'a self,
+        body: &crate::types::ChatStreamingRequest,
+    ) -> Result<crate::types::ChatStreaming, crate::types::error::Error> {
+        let mut req = self.client.client.request(
+            http::Method::POST,
+            format!("{}/{}", self.client.base_url, "api/documents/chat/"),
         );
         req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
