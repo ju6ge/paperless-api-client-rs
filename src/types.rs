@@ -1491,13 +1491,18 @@ impl tabled::Tabled for BulkEditDocumentsResult {
 )]
 #[allow(non_snake_case)]
 pub struct BulkEditObjectsRequest {
-    pub objects: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub objects: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
     pub object_type: ObjectTypeEnum,
     pub operation: OperationEnum,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub permissions: Option<std::collections::HashMap<String, serde_json::Value>>,
+    pub permissions: Option<SetPermissionsRequest>,
     #[serde(default)]
     pub merge: bool,
 }
@@ -1514,10 +1519,20 @@ impl std::fmt::Display for BulkEditObjectsRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for BulkEditObjectsRequest {
-    const LENGTH: usize = 6;
+    const LENGTH: usize = 8;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            format!("{:?}", self.objects).into(),
+            if let Some(objects) = &self.objects {
+                format!("{objects:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
             format!("{:?}", self.object_type).into(),
             format!("{:?}", self.operation).into(),
             if let Some(owner) = &self.owner {
@@ -1537,6 +1552,8 @@ impl tabled::Tabled for BulkEditObjectsRequest {
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             "objects".into(),
+            "all".into(),
+            "filters".into(),
             "object_type".into(),
             "operation".into(),
             "owner".into(),
@@ -1551,10 +1568,19 @@ impl tabled::Tabled for BulkEditObjectsRequest {
 )]
 #[allow(non_snake_case)]
 pub struct BulkEditRequest {
-    pub documents: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub documents: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub excluded_documents: Option<Vec<i64>>,
     pub method: MethodEnum,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parameters: Option<std::collections::HashMap<String, serde_json::Value>>,
+    #[serde(default)]
+    pub from_webui: bool,
 }
 
 impl std::fmt::Display for BulkEditRequest {
@@ -1569,21 +1595,45 @@ impl std::fmt::Display for BulkEditRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for BulkEditRequest {
-    const LENGTH: usize = 3;
+    const LENGTH: usize = 7;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            format!("{:?}", self.documents).into(),
+            if let Some(documents) = &self.documents {
+                format!("{documents:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+            if let Some(filters) = &self.filters {
+                format!("{filters:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(excluded_documents) = &self.excluded_documents {
+                format!("{excluded_documents:?}").into()
+            } else {
+                String::new().into()
+            },
             format!("{:?}", self.method).into(),
             if let Some(parameters) = &self.parameters {
                 format!("{parameters:?}").into()
             } else {
                 String::new().into()
             },
+            format!("{:?}", self.from_webui).into(),
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["documents".into(), "method".into(), "parameters".into()]
+        vec![
+            "documents".into(),
+            "all".into(),
+            "filters".into(),
+            "excluded_documents".into(),
+            "method".into(),
+            "parameters".into(),
+            "from_webui".into(),
+        ]
     }
 }
 
@@ -4401,7 +4451,7 @@ impl tabled::Tabled for Metadata {
     }
 }
 
-#[doc = "* `set_correspondent` - set_correspondent\n* `set_document_type` - set_document_type\n* `set_storage_path` - set_storage_path\n* `add_tag` - add_tag\n* `remove_tag` - remove_tag\n* `modify_tags` - modify_tags\n* `modify_custom_fields` - modify_custom_fields\n* `delete` - delete\n* `reprocess` - reprocess\n* `set_permissions` - set_permissions\n* `rotate` - rotate\n* `merge` - merge\n* `split` - split\n* `delete_pages` - delete_pages\n* `edit_pdf` - edit_pdf"]
+#[doc = "* `set_correspondent` - set_correspondent\n* `set_document_type` - set_document_type\n* `set_storage_path` - set_storage_path\n* `add_tag` - add_tag\n* `remove_tag` - remove_tag\n* `modify_tags` - modify_tags\n* `modify_custom_fields` - modify_custom_fields\n* `set_permissions` - set_permissions\n* `run_workflow` - run_workflow\n* `delete` - delete\n* `reprocess` - reprocess\n* `rotate` - rotate\n* `merge` - merge\n* `edit_pdf` - edit_pdf\n* `remove_password` - remove_password\n* `split` - split\n* `delete_pages` - delete_pages"]
 #[derive(
     serde :: Serialize,
     serde :: Deserialize,
@@ -4437,30 +4487,36 @@ pub enum MethodEnum {
     #[serde(rename = "modify_custom_fields")]
     #[display("modify_custom_fields")]
     ModifyCustomFields,
+    #[serde(rename = "set_permissions")]
+    #[display("set_permissions")]
+    SetPermissions,
+    #[serde(rename = "run_workflow")]
+    #[display("run_workflow")]
+    RunWorkflow,
     #[serde(rename = "delete")]
     #[display("delete")]
     Delete,
     #[serde(rename = "reprocess")]
     #[display("reprocess")]
     Reprocess,
-    #[serde(rename = "set_permissions")]
-    #[display("set_permissions")]
-    SetPermissions,
     #[serde(rename = "rotate")]
     #[display("rotate")]
     Rotate,
     #[serde(rename = "merge")]
     #[display("merge")]
     Merge,
+    #[serde(rename = "edit_pdf")]
+    #[display("edit_pdf")]
+    EditPdf,
+    #[serde(rename = "remove_password")]
+    #[display("remove_password")]
+    RemovePassword,
     #[serde(rename = "split")]
     #[display("split")]
     Split,
     #[serde(rename = "delete_pages")]
     #[display("delete_pages")]
     DeletePages,
-    #[serde(rename = "edit_pdf")]
-    #[display("edit_pdf")]
-    EditPdf,
 }
 
 #[derive(
