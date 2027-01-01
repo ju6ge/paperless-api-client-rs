@@ -23,7 +23,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! paperless-api-client = "6.2.0"
+//! paperless-api-client = "6.3.0"
 //! ```
 //!
 //! ## Basic example
