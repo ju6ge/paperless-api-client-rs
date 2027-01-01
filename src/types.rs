@@ -655,18 +655,18 @@ pub enum OutputType {
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
 pub enum Mode {
-    #[serde(rename = "skip")]
-    #[display("skip")]
-    Skip,
-    #[serde(rename = "redo")]
-    #[display("redo")]
-    Redo,
+    #[serde(rename = "auto")]
+    #[display("auto")]
+    Auto,
     #[serde(rename = "force")]
     #[display("force")]
     Force,
-    #[serde(rename = "skip_noarchive")]
-    #[display("skip_noarchive")]
-    SkipNoarchive,
+    #[serde(rename = "redo")]
+    #[display("redo")]
+    Redo,
+    #[serde(rename = "off")]
+    #[display("off")]
+    Off,
     #[serde(rename = "")]
     #[display("")]
     Empty,
@@ -685,16 +685,16 @@ pub enum Mode {
 )]
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum SkipArchiveFile {
-    #[serde(rename = "never")]
-    #[display("never")]
-    Never,
-    #[serde(rename = "with_text")]
-    #[display("with_text")]
-    WithText,
+pub enum ArchiveFileGeneration {
+    #[serde(rename = "auto")]
+    #[display("auto")]
+    Auto,
     #[serde(rename = "always")]
     #[display("always")]
     Always,
+    #[serde(rename = "never")]
+    #[display("never")]
+    Never,
     #[serde(rename = "")]
     #[display("")]
     Empty,
@@ -757,15 +757,122 @@ pub enum ColorConversionStrategy {
 }
 
 #[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum RemoteOcrEngine {
+    #[serde(rename = "azureai")]
+    #[display("azureai")]
+    Azureai,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum RemoteOcrMode {
+    #[serde(rename = "always")]
+    #[display("always")]
+    Always,
+    #[serde(rename = "workflow_only")]
+    #[display("workflow_only")]
+    WorkflowOnly,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum LlmEmbeddingBackend {
+    #[serde(rename = "openai-like")]
+    #[display("openai-like")]
+    OpenaiLike,
+    #[serde(rename = "huggingface")]
+    #[display("huggingface")]
+    Huggingface,
+    #[serde(rename = "ollama")]
+    #[display("ollama")]
+    Ollama,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum LlmBackend {
+    #[serde(rename = "openai-like")]
+    #[display("openai-like")]
+    OpenaiLike,
+    #[serde(rename = "ollama")]
+    #[display("ollama")]
+    Ollama,
+    #[serde(rename = "")]
+    #[display("")]
+    Empty,
+}
+
+#[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
 pub struct ApplicationConfiguration {
     pub id: i64,
+    pub externally_configured_variables: Vec<String>,
     #[serde(default)]
     pub user_args: Option<serde_json::Value>,
     #[serde(default)]
     pub barcode_tag_mapping: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_api_key: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_type: Option<OutputType>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -775,7 +882,7 @@ pub struct ApplicationConfiguration {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<Mode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skip_archive_file: Option<SkipArchiveFile>,
+    pub archive_file_generation: Option<ArchiveFileGeneration>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image_dpi: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -814,6 +921,38 @@ pub struct ApplicationConfiguration {
     pub barcode_max_pages: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barcode_enable_tag: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_tag_split: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_store_values: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_engine: Option<RemoteOcrEngine>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_mode: Option<RemoteOcrMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_backend: Option<LlmEmbeddingBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_chunk_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_context_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_backend: Option<LlmBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_output_language: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_request_timeout: Option<i64>,
 }
 
 impl std::fmt::Display for ApplicationConfiguration {
@@ -828,12 +967,28 @@ impl std::fmt::Display for ApplicationConfiguration {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for ApplicationConfiguration {
-    const LENGTH: usize = 27;
+    const LENGTH: usize = 47;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.id).into(),
+            format!("{:?}", self.externally_configured_variables).into(),
             format!("{:?}", self.user_args).into(),
             format!("{:?}", self.barcode_tag_mapping).into(),
+            if let Some(llm_embedding_api_key) = &self.llm_embedding_api_key {
+                format!("{llm_embedding_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_api_key) = &self.llm_api_key {
+                format!("{llm_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_api_key) = &self.remote_ocr_api_key {
+                format!("{remote_ocr_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(output_type) = &self.output_type {
                 format!("{output_type:?}").into()
             } else {
@@ -854,8 +1009,8 @@ impl tabled::Tabled for ApplicationConfiguration {
             } else {
                 String::new().into()
             },
-            if let Some(skip_archive_file) = &self.skip_archive_file {
-                format!("{skip_archive_file:?}").into()
+            if let Some(archive_file_generation) = &self.archive_file_generation {
+                format!("{archive_file_generation:?}").into()
             } else {
                 String::new().into()
             },
@@ -954,19 +1109,103 @@ impl tabled::Tabled for ApplicationConfiguration {
             } else {
                 String::new().into()
             },
+            if let Some(barcode_tag_split) = &self.barcode_tag_split {
+                format!("{barcode_tag_split:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(barcode_store_values) = &self.barcode_store_values {
+                format!("{barcode_store_values:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_engine) = &self.remote_ocr_engine {
+                format!("{remote_ocr_engine:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_endpoint) = &self.remote_ocr_endpoint {
+                format!("{remote_ocr_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_mode) = &self.remote_ocr_mode {
+                format!("{remote_ocr_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_enabled) = &self.ai_enabled {
+                format!("{ai_enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_backend) = &self.llm_embedding_backend {
+                format!("{llm_embedding_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_model) = &self.llm_embedding_model {
+                format!("{llm_embedding_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_endpoint) = &self.llm_embedding_endpoint {
+                format!("{llm_embedding_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_chunk_size) = &self.llm_embedding_chunk_size {
+                format!("{llm_embedding_chunk_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_context_size) = &self.llm_context_size {
+                format!("{llm_context_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_backend) = &self.llm_backend {
+                format!("{llm_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_model) = &self.llm_model {
+                format!("{llm_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_endpoint) = &self.llm_endpoint {
+                format!("{llm_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_output_language) = &self.llm_output_language {
+                format!("{llm_output_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_request_timeout) = &self.llm_request_timeout {
+                format!("{llm_request_timeout:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             "id".into(),
+            "externally_configured_variables".into(),
             "user_args".into(),
             "barcode_tag_mapping".into(),
+            "llm_embedding_api_key".into(),
+            "llm_api_key".into(),
+            "remote_ocr_api_key".into(),
             "output_type".into(),
             "pages".into(),
             "language".into(),
             "mode".into(),
-            "skip_archive_file".into(),
+            "archive_file_generation".into(),
             "image_dpi".into(),
             "unpaper_clean".into(),
             "deskew".into(),
@@ -986,6 +1225,22 @@ impl tabled::Tabled for ApplicationConfiguration {
             "barcode_dpi".into(),
             "barcode_max_pages".into(),
             "barcode_enable_tag".into(),
+            "barcode_tag_split".into(),
+            "barcode_store_values".into(),
+            "remote_ocr_engine".into(),
+            "remote_ocr_endpoint".into(),
+            "remote_ocr_mode".into(),
+            "ai_enabled".into(),
+            "llm_embedding_backend".into(),
+            "llm_embedding_model".into(),
+            "llm_embedding_endpoint".into(),
+            "llm_embedding_chunk_size".into(),
+            "llm_context_size".into(),
+            "llm_backend".into(),
+            "llm_model".into(),
+            "llm_endpoint".into(),
+            "llm_output_language".into(),
+            "llm_request_timeout".into(),
         ]
     }
 }
@@ -1000,6 +1255,12 @@ pub struct ApplicationConfigurationRequest {
     #[serde(default)]
     pub barcode_tag_mapping: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_type: Option<OutputType>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pages: Option<i64>,
@@ -1008,7 +1269,7 @@ pub struct ApplicationConfigurationRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<Mode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skip_archive_file: Option<SkipArchiveFile>,
+    pub archive_file_generation: Option<ArchiveFileGeneration>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image_dpi: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1047,6 +1308,38 @@ pub struct ApplicationConfigurationRequest {
     pub barcode_max_pages: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barcode_enable_tag: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_tag_split: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_store_values: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_engine: Option<RemoteOcrEngine>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_mode: Option<RemoteOcrMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_backend: Option<LlmEmbeddingBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_chunk_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_context_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_backend: Option<LlmBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_output_language: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_request_timeout: Option<i64>,
 }
 
 impl std::fmt::Display for ApplicationConfigurationRequest {
@@ -1061,11 +1354,26 @@ impl std::fmt::Display for ApplicationConfigurationRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for ApplicationConfigurationRequest {
-    const LENGTH: usize = 26;
+    const LENGTH: usize = 45;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.user_args).into(),
             format!("{:?}", self.barcode_tag_mapping).into(),
+            if let Some(llm_embedding_api_key) = &self.llm_embedding_api_key {
+                format!("{llm_embedding_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_api_key) = &self.llm_api_key {
+                format!("{llm_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_api_key) = &self.remote_ocr_api_key {
+                format!("{remote_ocr_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
             if let Some(output_type) = &self.output_type {
                 format!("{output_type:?}").into()
             } else {
@@ -1086,8 +1394,8 @@ impl tabled::Tabled for ApplicationConfigurationRequest {
             } else {
                 String::new().into()
             },
-            if let Some(skip_archive_file) = &self.skip_archive_file {
-                format!("{skip_archive_file:?}").into()
+            if let Some(archive_file_generation) = &self.archive_file_generation {
+                format!("{archive_file_generation:?}").into()
             } else {
                 String::new().into()
             },
@@ -1186,6 +1494,86 @@ impl tabled::Tabled for ApplicationConfigurationRequest {
             } else {
                 String::new().into()
             },
+            if let Some(barcode_tag_split) = &self.barcode_tag_split {
+                format!("{barcode_tag_split:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(barcode_store_values) = &self.barcode_store_values {
+                format!("{barcode_store_values:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_engine) = &self.remote_ocr_engine {
+                format!("{remote_ocr_engine:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_endpoint) = &self.remote_ocr_endpoint {
+                format!("{remote_ocr_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_mode) = &self.remote_ocr_mode {
+                format!("{remote_ocr_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_enabled) = &self.ai_enabled {
+                format!("{ai_enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_backend) = &self.llm_embedding_backend {
+                format!("{llm_embedding_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_model) = &self.llm_embedding_model {
+                format!("{llm_embedding_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_endpoint) = &self.llm_embedding_endpoint {
+                format!("{llm_embedding_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_chunk_size) = &self.llm_embedding_chunk_size {
+                format!("{llm_embedding_chunk_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_context_size) = &self.llm_context_size {
+                format!("{llm_context_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_backend) = &self.llm_backend {
+                format!("{llm_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_model) = &self.llm_model {
+                format!("{llm_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_endpoint) = &self.llm_endpoint {
+                format!("{llm_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_output_language) = &self.llm_output_language {
+                format!("{llm_output_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_request_timeout) = &self.llm_request_timeout {
+                format!("{llm_request_timeout:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -1193,11 +1581,14 @@ impl tabled::Tabled for ApplicationConfigurationRequest {
         vec![
             "user_args".into(),
             "barcode_tag_mapping".into(),
+            "llm_embedding_api_key".into(),
+            "llm_api_key".into(),
+            "remote_ocr_api_key".into(),
             "output_type".into(),
             "pages".into(),
             "language".into(),
             "mode".into(),
-            "skip_archive_file".into(),
+            "archive_file_generation".into(),
             "image_dpi".into(),
             "unpaper_clean".into(),
             "deskew".into(),
@@ -1217,6 +1608,22 @@ impl tabled::Tabled for ApplicationConfigurationRequest {
             "barcode_dpi".into(),
             "barcode_max_pages".into(),
             "barcode_enable_tag".into(),
+            "barcode_tag_split".into(),
+            "barcode_store_values".into(),
+            "remote_ocr_engine".into(),
+            "remote_ocr_endpoint".into(),
+            "remote_ocr_mode".into(),
+            "ai_enabled".into(),
+            "llm_embedding_backend".into(),
+            "llm_embedding_model".into(),
+            "llm_embedding_endpoint".into(),
+            "llm_embedding_chunk_size".into(),
+            "llm_context_size".into(),
+            "llm_backend".into(),
+            "llm_model".into(),
+            "llm_endpoint".into(),
+            "llm_output_language".into(),
+            "llm_request_timeout".into(),
         ]
     }
 }
@@ -7381,6 +7788,12 @@ pub struct PatchedApplicationConfigurationRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barcode_tag_mapping: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_type: Option<OutputType>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pages: Option<i64>,
@@ -7389,7 +7802,7 @@ pub struct PatchedApplicationConfigurationRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<Mode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skip_archive_file: Option<SkipArchiveFile>,
+    pub archive_file_generation: Option<ArchiveFileGeneration>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image_dpi: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -7428,6 +7841,38 @@ pub struct PatchedApplicationConfigurationRequest {
     pub barcode_max_pages: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barcode_enable_tag: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_tag_split: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barcode_store_values: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_engine: Option<RemoteOcrEngine>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_ocr_mode: Option<RemoteOcrMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_backend: Option<LlmEmbeddingBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_embedding_chunk_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_context_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_backend: Option<LlmBackend>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_output_language: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_request_timeout: Option<i64>,
 }
 
 impl std::fmt::Display for PatchedApplicationConfigurationRequest {
@@ -7442,7 +7887,7 @@ impl std::fmt::Display for PatchedApplicationConfigurationRequest {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for PatchedApplicationConfigurationRequest {
-    const LENGTH: usize = 26;
+    const LENGTH: usize = 45;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             if let Some(user_args) = &self.user_args {
@@ -7452,6 +7897,21 @@ impl tabled::Tabled for PatchedApplicationConfigurationRequest {
             },
             if let Some(barcode_tag_mapping) = &self.barcode_tag_mapping {
                 format!("{barcode_tag_mapping:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_api_key) = &self.llm_embedding_api_key {
+                format!("{llm_embedding_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_api_key) = &self.llm_api_key {
+                format!("{llm_api_key:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_api_key) = &self.remote_ocr_api_key {
+                format!("{remote_ocr_api_key:?}").into()
             } else {
                 String::new().into()
             },
@@ -7475,8 +7935,8 @@ impl tabled::Tabled for PatchedApplicationConfigurationRequest {
             } else {
                 String::new().into()
             },
-            if let Some(skip_archive_file) = &self.skip_archive_file {
-                format!("{skip_archive_file:?}").into()
+            if let Some(archive_file_generation) = &self.archive_file_generation {
+                format!("{archive_file_generation:?}").into()
             } else {
                 String::new().into()
             },
@@ -7575,6 +8035,86 @@ impl tabled::Tabled for PatchedApplicationConfigurationRequest {
             } else {
                 String::new().into()
             },
+            if let Some(barcode_tag_split) = &self.barcode_tag_split {
+                format!("{barcode_tag_split:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(barcode_store_values) = &self.barcode_store_values {
+                format!("{barcode_store_values:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_engine) = &self.remote_ocr_engine {
+                format!("{remote_ocr_engine:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_endpoint) = &self.remote_ocr_endpoint {
+                format!("{remote_ocr_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(remote_ocr_mode) = &self.remote_ocr_mode {
+                format!("{remote_ocr_mode:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(ai_enabled) = &self.ai_enabled {
+                format!("{ai_enabled:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_backend) = &self.llm_embedding_backend {
+                format!("{llm_embedding_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_model) = &self.llm_embedding_model {
+                format!("{llm_embedding_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_endpoint) = &self.llm_embedding_endpoint {
+                format!("{llm_embedding_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_embedding_chunk_size) = &self.llm_embedding_chunk_size {
+                format!("{llm_embedding_chunk_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_context_size) = &self.llm_context_size {
+                format!("{llm_context_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_backend) = &self.llm_backend {
+                format!("{llm_backend:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_model) = &self.llm_model {
+                format!("{llm_model:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_endpoint) = &self.llm_endpoint {
+                format!("{llm_endpoint:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_output_language) = &self.llm_output_language {
+                format!("{llm_output_language:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(llm_request_timeout) = &self.llm_request_timeout {
+                format!("{llm_request_timeout:?}").into()
+            } else {
+                String::new().into()
+            },
         ]
     }
 
@@ -7582,11 +8122,14 @@ impl tabled::Tabled for PatchedApplicationConfigurationRequest {
         vec![
             "user_args".into(),
             "barcode_tag_mapping".into(),
+            "llm_embedding_api_key".into(),
+            "llm_api_key".into(),
+            "remote_ocr_api_key".into(),
             "output_type".into(),
             "pages".into(),
             "language".into(),
             "mode".into(),
-            "skip_archive_file".into(),
+            "archive_file_generation".into(),
             "image_dpi".into(),
             "unpaper_clean".into(),
             "deskew".into(),
@@ -7606,6 +8149,22 @@ impl tabled::Tabled for PatchedApplicationConfigurationRequest {
             "barcode_dpi".into(),
             "barcode_max_pages".into(),
             "barcode_enable_tag".into(),
+            "barcode_tag_split".into(),
+            "barcode_store_values".into(),
+            "remote_ocr_engine".into(),
+            "remote_ocr_endpoint".into(),
+            "remote_ocr_mode".into(),
+            "ai_enabled".into(),
+            "llm_embedding_backend".into(),
+            "llm_embedding_model".into(),
+            "llm_embedding_endpoint".into(),
+            "llm_embedding_chunk_size".into(),
+            "llm_context_size".into(),
+            "llm_backend".into(),
+            "llm_model".into(),
+            "llm_endpoint".into(),
+            "llm_output_language".into(),
+            "llm_request_timeout".into(),
         ]
     }
 }
@@ -10886,35 +11445,6 @@ impl tabled::Tabled for ShareLinkRequest {
             "file_version".into(),
         ]
     }
-}
-
-#[doc = "* `never` - never\n* `with_text` - with_text\n* `always` - always"]
-#[derive(
-    serde :: Serialize,
-    serde :: Deserialize,
-    PartialEq,
-    Hash,
-    Debug,
-    Clone,
-    schemars :: JsonSchema,
-    parse_display :: FromStr,
-    parse_display :: Display,
-)]
-#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
-#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum SkipArchiveFileEnum {
-    #[serde(rename = "never")]
-    #[display("never")]
-    Never,
-    #[serde(rename = "with_text")]
-    #[display("with_text")]
-    WithText,
-    #[serde(rename = "always")]
-    #[display("always")]
-    Always,
-    #[serde(rename = "")]
-    #[display("")]
-    Empty,
 }
 
 #[derive(
