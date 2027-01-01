@@ -11,13 +11,17 @@ impl Workflows {
         Self { client }
     }
 
-    #[doc = "Perform a `GET` request to `/api/workflows/`.\n\n**Parameters:**\n\n- `page: Option<i64>`: A page number within the paginated result set.\n- `page_size: Option<i64>`: Number of results to return per page.\n\n```rust,no_run\nuse futures_util::TryStreamExt;\nasync fn example_workflows_list_stream() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let mut workflows = client.workflows();\n    let mut stream = workflows.list_stream(Some(4 as i64));\n    loop {\n        match stream.try_next().await {\n            Ok(Some(item)) => {\n                println!(\"{:?}\", item);\n            }\n            Ok(None) => {\n                break;\n            }\n            Err(err) => {\n                return Err(err.into());\n            }\n        }\n    }\n\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `GET` request to `/api/workflows/`.\n\n**Parameters:**\n\n- `enabled: Option<bool>`\n- `id: Option<i64>`\n- `id_in: Option<Vec<i64>>`: Multiple values may be separated by commas.\n- `page: Option<i64>`: A page number within the paginated result set.\n- `page_size: Option<i64>`: Number of results to return per page.\n- `trigger_type: Option<i64>`\n\n```rust,no_run\nuse futures_util::TryStreamExt;\nasync fn example_workflows_list_stream() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let mut workflows = client.workflows();\n    let mut stream = workflows.list_stream(\n        Some(true),\n        Some(4 as i64),\n        Some(vec![4 as i64]),\n        Some(4 as i64),\n        Some(4 as i64),\n    );\n    loop {\n        match stream.try_next().await {\n            Ok(Some(item)) => {\n                println!(\"{:?}\", item);\n            }\n            Ok(None) => {\n                break;\n            }\n            Err(err) => {\n                return Err(err.into());\n            }\n        }\n    }\n\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
     pub async fn list<'a>(
         &'a self,
+        enabled: Option<bool>,
+        id: Option<i64>,
+        id_in: Option<Vec<i64>>,
         page: Option<i64>,
         page_size: Option<i64>,
+        trigger_type: Option<i64>,
     ) -> Result<crate::types::PaginatedWorkflowList, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::GET,
@@ -25,12 +29,28 @@ impl Workflows {
         );
         req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
+        if let Some(p) = enabled {
+            query_params.push(("enabled", format!("{p}")));
+        }
+
+        if let Some(p) = id {
+            query_params.push(("id", format!("{p}")));
+        }
+
+        if let Some(p) = id_in {
+            query_params.push(("id__in", itertools::join(p, ",")));
+        }
+
         if let Some(p) = page {
             query_params.push(("page", format!("{p}")));
         }
 
         if let Some(p) = page_size {
             query_params.push(("page_size", format!("{p}")));
+        }
+
+        if let Some(p) = trigger_type {
+            query_params.push(("trigger_type", format!("{p}")));
         }
 
         req = req.query(&query_params);
@@ -53,19 +73,23 @@ impl Workflows {
         }
     }
 
-    #[doc = "Perform a `GET` request to `/api/workflows/`.\n\n**Parameters:**\n\n- `page: Option<i64>`: A page number within the paginated result set.\n- `page_size: Option<i64>`: Number of results to return per page.\n\n```rust,no_run\nuse futures_util::TryStreamExt;\nasync fn example_workflows_list_stream() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let mut workflows = client.workflows();\n    let mut stream = workflows.list_stream(Some(4 as i64));\n    loop {\n        match stream.try_next().await {\n            Ok(Some(item)) => {\n                println!(\"{:?}\", item);\n            }\n            Ok(None) => {\n                break;\n            }\n            Err(err) => {\n                return Err(err.into());\n            }\n        }\n    }\n\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `GET` request to `/api/workflows/`.\n\n**Parameters:**\n\n- `enabled: Option<bool>`\n- `id: Option<i64>`\n- `id_in: Option<Vec<i64>>`: Multiple values may be separated by commas.\n- `page: Option<i64>`: A page number within the paginated result set.\n- `page_size: Option<i64>`: Number of results to return per page.\n- `trigger_type: Option<i64>`\n\n```rust,no_run\nuse futures_util::TryStreamExt;\nasync fn example_workflows_list_stream() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let mut workflows = client.workflows();\n    let mut stream = workflows.list_stream(\n        Some(true),\n        Some(4 as i64),\n        Some(vec![4 as i64]),\n        Some(4 as i64),\n        Some(4 as i64),\n    );\n    loop {\n        match stream.try_next().await {\n            Ok(Some(item)) => {\n                println!(\"{:?}\", item);\n            }\n            Ok(None) => {\n                break;\n            }\n            Err(err) => {\n                return Err(err.into());\n            }\n        }\n    }\n\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[cfg(not(feature = "js"))]
     #[allow(non_snake_case)]
     pub fn list_stream<'a>(
         &'a self,
+        enabled: Option<bool>,
+        id: Option<i64>,
+        id__in: Option<Vec<i64>>,
         page_size: Option<i64>,
+        trigger_type: Option<i64>,
     ) -> impl futures::Stream<Item = Result<crate::types::Workflow, crate::types::error::Error>>
            + Unpin
            + '_ {
         use crate::types::paginate::Pagination;
         use futures::{StreamExt, TryFutureExt, TryStreamExt};
-        self.list(None, page_size)
+        self.list(enabled, id, id__in, None, page_size, trigger_type)
             .map_ok(move |result| {
                 let items = futures::stream::iter(result.items().into_iter().map(Ok));
                 let next_pages = futures::stream::try_unfold(
