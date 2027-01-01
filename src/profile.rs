@@ -141,13 +141,12 @@ impl Profile {
         }
     }
 
-    #[doc = "Perform a `GET` request to `/api/profile/social_account_providers/`.\n\nList of social account providers\n\n```rust,no_run\nasync fn example_profile_social_account_providers_retrieve() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: std::collections::HashMap<String, serde_json::Value> =\n        client.profile().social_account_providers_retrieve().await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `GET` request to `/api/profile/social_account_providers/`.\n\nList of social account providers\n\n```rust,no_run\nasync fn example_profile_social_account_providers_list() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: Vec<paperless_api_client::types::SocialAccountProvider> =\n        client.profile().social_account_providers_list().await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
-    pub async fn social_account_providers_retrieve<'a>(
+    pub async fn social_account_providers_list<'a>(
         &'a self,
-    ) -> Result<std::collections::HashMap<String, serde_json::Value>, crate::types::error::Error>
-    {
+    ) -> Result<Vec<crate::types::SocialAccountProvider>, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::GET,
             format!(
@@ -175,13 +174,12 @@ impl Profile {
         }
     }
 
-    #[doc = "Perform a `GET` request to `/api/profile/totp/`.\n\nGenerates a new TOTP secret and returns the URL and SVG\n\n```rust,no_run\nasync fn example_profile_totp_retrieve() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: std::collections::HashMap<String, serde_json::Value> =\n        client.profile().totp_retrieve().await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `GET` request to `/api/profile/totp/`.\n\nGenerate a new TOTP secret, its otpauth URL and a QR code\n\n```rust,no_run\nasync fn example_profile_totp_retrieve() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::TotpSetup = client.profile().totp_retrieve().await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
     pub async fn totp_retrieve<'a>(
         &'a self,
-    ) -> Result<std::collections::HashMap<String, serde_json::Value>, crate::types::error::Error>
-    {
+    ) -> Result<crate::types::TotpSetup, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/profile/totp/"),
@@ -206,14 +204,13 @@ impl Profile {
         }
     }
 
-    #[doc = "Perform a `POST` request to `/api/profile/totp/`.\n\nValidates a TOTP code and activates the TOTP authenticator\n\n```rust,no_run\nasync fn example_profile_totp_create() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: std::collections::HashMap<String, serde_json::Value> = client\n        .profile()\n        .totp_create(&paperless_api_client::types::ProfileTotpCreateRequestBody {\n            secret: \"some-string\".to_string(),\n            code: \"some-string\".to_string(),\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
+    #[doc = "Perform a `POST` request to `/api/profile/totp/`.\n\nValidates a TOTP code and activates the TOTP authenticator\n\n```rust,no_run\nasync fn example_profile_totp_create() -> anyhow::Result<()> {\n    let client = paperless_api_client::Client::new_from_env();\n    let result: paperless_api_client::types::TotpActivation = client\n        .profile()\n        .totp_create(&paperless_api_client::types::ProfileTotpCreateRequestBody {\n            secret: \"some-string\".to_string(),\n            code: \"some-string\".to_string(),\n        })\n        .await?;\n    println!(\"{:?}\", result);\n    Ok(())\n}\n```"]
     #[tracing::instrument]
     #[allow(non_snake_case)]
     pub async fn totp_create<'a>(
         &'a self,
         body: &crate::types::ProfileTotpCreateRequestBody,
-    ) -> Result<std::collections::HashMap<String, serde_json::Value>, crate::types::error::Error>
-    {
+    ) -> Result<crate::types::TotpActivation, crate::types::error::Error> {
         let mut req = self.client.client.request(
             http::Method::POST,
             format!("{}/{}", self.client.base_url, "api/profile/totp/"),
