@@ -90,6 +90,8 @@ pub mod processed_mail;
 #[cfg(feature = "requests")]
 pub mod profile;
 #[cfg(feature = "requests")]
+pub mod release_notes;
+#[cfg(feature = "requests")]
 pub mod remote_version;
 #[cfg(feature = "requests")]
 pub mod saved_views;
@@ -432,6 +434,11 @@ impl Client {
     /// Return a reference to an interface that provides access to profile operations.
     pub fn profile(&self) -> profile::Profile {
         profile::Profile::new(self.clone())
+    }
+
+    /// Return a reference to an interface that provides access to release_notes operations.
+    pub fn release_notes(&self) -> release_notes::ReleaseNotes {
+        release_notes::ReleaseNotes::new(self.clone())
     }
 
     /// Return a reference to an interface that provides access to remote_version operations.
