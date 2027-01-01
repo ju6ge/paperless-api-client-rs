@@ -6100,7 +6100,8 @@ pub enum MethodEnum {
 )]
 #[allow(non_snake_case)]
 pub struct MigrationStatus {
-    pub latest_migration: String,
+    #[serde(default)]
+    pub latest_migration: Option<String>,
     pub unapplied_migrations: Vec<String>,
 }
 
@@ -6119,7 +6120,7 @@ impl tabled::Tabled for MigrationStatus {
     const LENGTH: usize = 2;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            self.latest_migration.clone().into(),
+            format!("{:?}", self.latest_migration).into(),
             format!("{:?}", self.unapplied_migrations).into(),
         ]
     }
