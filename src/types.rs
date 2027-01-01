@@ -537,6 +537,46 @@ impl tabled::Tabled for AcknowledgeTasks {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct AcknowledgeTasksViewRequest {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tasks: Option<Vec<i64>>,
+    #[serde(default)]
+    pub all: bool,
+}
+
+impl std::fmt::Display for AcknowledgeTasksViewRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for AcknowledgeTasksViewRequest {
+    const LENGTH: usize = 2;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            if let Some(tasks) = &self.tasks {
+                format!("{tasks:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.all).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["tasks".into(), "all".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct Actor {
     pub id: i64,
     pub username: String,
@@ -6742,6 +6782,93 @@ impl tabled::Tabled for PaginatedTagList {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct PaginatedTaskSerializer0List {
+    pub count: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous: Option<String>,
+    pub results: Vec<TaskSerializer0>,
+}
+
+impl std::fmt::Display for PaginatedTaskSerializer0List {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "requests")]
+impl crate::types::paginate::Pagination for PaginatedTaskSerializer0List {
+    type Item = TaskSerializer0;
+    fn has_more_pages(&self) -> bool {
+        self.next.is_some()
+    }
+
+    fn next_page_token(&self) -> Option<String> {
+        self.next.clone()
+    }
+
+    fn next_page(
+        &self,
+        req: reqwest::Request,
+    ) -> anyhow::Result<reqwest::Request, crate::types::error::Error> {
+        let mut req = req.try_clone().ok_or_else(|| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to clone request: {req:?}"
+            ))
+        })?;
+        *req.url_mut() = url::Url::parse(self.next.as_deref().unwrap_or("")).map_err(|_| {
+            crate::types::error::Error::InvalidRequest(format!(
+                "failed to parse url: {:?}",
+                self.next
+            ))
+        })?;
+        Ok(req)
+    }
+
+    fn items(&self) -> Vec<Self::Item> {
+        self.results.clone()
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for PaginatedTaskSerializer0List {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.count).into(),
+            if let Some(next) = &self.next {
+                format!("{next:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(previous) = &self.previous {
+                format!("{previous:?}").into()
+            } else {
+                String::new().into()
+            },
+            format!("{:?}", self.results).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "count".into(),
+            "next".into(),
+            "previous".into(),
+            "results".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct PaginatedUserList {
     pub count: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -9866,6 +9993,66 @@ pub enum RuleTypeEnum {
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
+pub struct RunTask {
+    pub task_id: String,
+}
+
+impl std::fmt::Display for RunTask {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunTask {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![self.task_id.clone().into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["task_id".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct RunTaskRequest {
+    pub task_type: TaskTypeEnum,
+}
+
+impl std::fmt::Display for RunTaskRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for RunTaskRequest {
+    const LENGTH: usize = 1;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![format!("{:?}", self.task_type).into()]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["task_type".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
 pub struct SanityCheck {
     pub status: String,
     pub error: String,
@@ -10550,44 +10737,6 @@ pub enum SourcesEnum {
     WebUI = 4,
 }
 
-#[doc = "* `FAILURE` - FAILURE\n* `PENDING` - PENDING\n* `RECEIVED` - RECEIVED\n* `RETRY` - RETRY\n* `REVOKED` - REVOKED\n* `STARTED` - STARTED\n* `SUCCESS` - SUCCESS"]
-#[derive(
-    serde :: Serialize,
-    serde :: Deserialize,
-    PartialEq,
-    Hash,
-    Debug,
-    Clone,
-    schemars :: JsonSchema,
-    parse_display :: FromStr,
-    parse_display :: Display,
-)]
-#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
-#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum StatusEnum {
-    #[serde(rename = "FAILURE")]
-    #[display("FAILURE")]
-    Failure,
-    #[serde(rename = "PENDING")]
-    #[display("PENDING")]
-    Pending,
-    #[serde(rename = "RECEIVED")]
-    #[display("RECEIVED")]
-    Received,
-    #[serde(rename = "RETRY")]
-    #[display("RETRY")]
-    Retry,
-    #[serde(rename = "REVOKED")]
-    #[display("REVOKED")]
-    Revoked,
-    #[serde(rename = "STARTED")]
-    #[display("STARTED")]
-    Started,
-    #[serde(rename = "SUCCESS")]
-    #[display("SUCCESS")]
-    Success,
-}
-
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
@@ -11190,7 +11339,106 @@ pub enum TargetEnum {
     Created,
 }
 
-#[doc = "* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `check_sanity` - Check Sanity\n* `index_optimize` - Index Optimize"]
+#[doc = "Task serializer for API v10+ using new field names."]
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct TaskSerializer0 {
+    pub id: i64,
+    #[doc = "Celery task ID"]
+    pub task_id: String,
+    #[doc = "The kind of work being performed\n\n* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `sanity_check` - Sanity Check\n* `index_optimize` - Index Optimize\n* `mail_fetch` - Mail Fetch\n* `llm_index` - LLM Index\n* `empty_trash` - Empty Trash\n* `check_workflows` - Check Workflows\n* `bulk_update` - Bulk Update\n* `reprocess_document` - Reprocess Document\n* `build_share_link` - Build Share Link\n* `bulk_delete` - Bulk Delete\n* `apply_ai_suggestions` - Apply AI Suggestions"]
+    pub task_type: TaskTypeEnum,
+    pub task_type_display: String,
+    #[doc = "What initiated this task\n\n* `scheduled` - Scheduled\n* `web_ui` - Web UI\n* `api_upload` - API Upload\n* `folder_consume` - Folder Consume\n* `email_consume` - Email Consume\n* `system` - System\n* `manual` - Manual"]
+    pub trigger_source: TriggerSourceEnum,
+    pub trigger_source_display: String,
+    pub status: TaskSerializer0StatusEnum,
+    pub status_display: String,
+    pub date_created: chrono::DateTime<chrono::Utc>,
+    #[serde(default)]
+    pub date_started: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(default)]
+    pub date_done: Option<chrono::DateTime<chrono::Utc>>,
+    #[doc = "Elapsed time from start to completion"]
+    #[serde(default)]
+    pub duration_seconds: Option<f64>,
+    #[doc = "Time from task creation to worker pickup"]
+    #[serde(default)]
+    pub wait_time_seconds: Option<f64>,
+    #[doc = "Structured input parameters for the task"]
+    pub input_data: serde_json::Value,
+    #[doc = "Structured result data from task execution"]
+    #[serde(default)]
+    pub result_data: Option<serde_json::Value>,
+    pub related_document_ids: Vec<i64>,
+    pub acknowledged: bool,
+    #[serde(default)]
+    pub owner: Option<i64>,
+}
+
+impl std::fmt::Display for TaskSerializer0 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for TaskSerializer0 {
+    const LENGTH: usize = 18;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            self.task_id.clone().into(),
+            format!("{:?}", self.task_type).into(),
+            self.task_type_display.clone().into(),
+            format!("{:?}", self.trigger_source).into(),
+            self.trigger_source_display.clone().into(),
+            format!("{:?}", self.status).into(),
+            self.status_display.clone().into(),
+            format!("{:?}", self.date_created).into(),
+            format!("{:?}", self.date_started).into(),
+            format!("{:?}", self.date_done).into(),
+            format!("{:?}", self.duration_seconds).into(),
+            format!("{:?}", self.wait_time_seconds).into(),
+            format!("{:?}", self.input_data).into(),
+            format!("{:?}", self.result_data).into(),
+            format!("{:?}", self.related_document_ids).into(),
+            format!("{:?}", self.acknowledged).into(),
+            format!("{:?}", self.owner).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "id".into(),
+            "task_id".into(),
+            "task_type".into(),
+            "task_type_display".into(),
+            "trigger_source".into(),
+            "trigger_source_display".into(),
+            "status".into(),
+            "status_display".into(),
+            "date_created".into(),
+            "date_started".into(),
+            "date_done".into(),
+            "duration_seconds".into(),
+            "wait_time_seconds".into(),
+            "input_data".into(),
+            "result_data".into(),
+            "related_document_ids".into(),
+            "acknowledged".into(),
+            "owner".into(),
+        ]
+    }
+}
+
+#[doc = "* `pending` - Pending\n* `started` - Started\n* `success` - Success\n* `failure` - Failure\n* `revoked` - Revoked"]
 #[derive(
     serde :: Serialize,
     serde :: Deserialize,
@@ -11204,19 +11452,187 @@ pub enum TargetEnum {
 )]
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum TaskNameEnum {
+pub enum TaskSerializer0StatusEnum {
+    #[serde(rename = "pending")]
+    #[display("pending")]
+    Pending,
+    #[serde(rename = "started")]
+    #[display("started")]
+    Started,
+    #[serde(rename = "success")]
+    #[display("success")]
+    Success,
+    #[serde(rename = "failure")]
+    #[display("failure")]
+    Failure,
+    #[serde(rename = "revoked")]
+    #[display("revoked")]
+    Revoked,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct TaskStatusCounts {
+    pub all: i64,
+    pub needs_attention: i64,
+    pub in_progress: i64,
+    pub completed: i64,
+}
+
+impl std::fmt::Display for TaskStatusCounts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for TaskStatusCounts {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.all).into(),
+            format!("{:?}", self.needs_attention).into(),
+            format!("{:?}", self.in_progress).into(),
+            format!("{:?}", self.completed).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "all".into(),
+            "needs_attention".into(),
+            "in_progress".into(),
+            "completed".into(),
+        ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct TaskSummary {
+    pub task_type: String,
+    pub total_count: i64,
+    pub pending_count: i64,
+    pub success_count: i64,
+    pub failure_count: i64,
+    #[serde(default)]
+    pub avg_duration_seconds: Option<f64>,
+    #[serde(default)]
+    pub avg_wait_time_seconds: Option<f64>,
+    #[serde(default)]
+    pub last_run: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(default)]
+    pub last_success: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(default)]
+    pub last_failure: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+impl std::fmt::Display for TaskSummary {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for TaskSummary {
+    const LENGTH: usize = 10;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.task_type.clone().into(),
+            format!("{:?}", self.total_count).into(),
+            format!("{:?}", self.pending_count).into(),
+            format!("{:?}", self.success_count).into(),
+            format!("{:?}", self.failure_count).into(),
+            format!("{:?}", self.avg_duration_seconds).into(),
+            format!("{:?}", self.avg_wait_time_seconds).into(),
+            format!("{:?}", self.last_run).into(),
+            format!("{:?}", self.last_success).into(),
+            format!("{:?}", self.last_failure).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "task_type".into(),
+            "total_count".into(),
+            "pending_count".into(),
+            "success_count".into(),
+            "failure_count".into(),
+            "avg_duration_seconds".into(),
+            "avg_wait_time_seconds".into(),
+            "last_run".into(),
+            "last_success".into(),
+            "last_failure".into(),
+        ]
+    }
+}
+
+#[doc = "* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `sanity_check` - Sanity Check\n* `index_optimize` - Index Optimize\n* `mail_fetch` - Mail Fetch\n* `llm_index` - LLM Index\n* `empty_trash` - Empty Trash\n* `check_workflows` - Check Workflows\n* `bulk_update` - Bulk Update\n* `reprocess_document` - Reprocess Document\n* `build_share_link` - Build Share Link\n* `bulk_delete` - Bulk Delete\n* `apply_ai_suggestions` - Apply AI Suggestions"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum TaskTypeEnum {
     #[serde(rename = "consume_file")]
     #[display("consume_file")]
     ConsumeFile,
     #[serde(rename = "train_classifier")]
     #[display("train_classifier")]
     TrainClassifier,
-    #[serde(rename = "check_sanity")]
-    #[display("check_sanity")]
-    CheckSanity,
+    #[serde(rename = "sanity_check")]
+    #[display("sanity_check")]
+    SanityCheck,
     #[serde(rename = "index_optimize")]
     #[display("index_optimize")]
     IndexOptimize,
+    #[serde(rename = "mail_fetch")]
+    #[display("mail_fetch")]
+    MailFetch,
+    #[serde(rename = "llm_index")]
+    #[display("llm_index")]
+    LlmIndex,
+    #[serde(rename = "empty_trash")]
+    #[display("empty_trash")]
+    EmptyTrash,
+    #[serde(rename = "check_workflows")]
+    #[display("check_workflows")]
+    CheckWorkflows,
+    #[serde(rename = "bulk_update")]
+    #[display("bulk_update")]
+    BulkUpdate,
+    #[serde(rename = "reprocess_document")]
+    #[display("reprocess_document")]
+    ReprocessDocument,
+    #[serde(rename = "build_share_link")]
+    #[display("build_share_link")]
+    BuildShareLink,
+    #[serde(rename = "bulk_delete")]
+    #[display("bulk_delete")]
+    BulkDelete,
+    #[serde(rename = "apply_ai_suggestions")]
+    #[display("apply_ai_suggestions")]
+    ApplyAiSuggestions,
 }
 
 #[derive(
@@ -11228,6 +11644,7 @@ pub struct Tasks {
     pub redis_status: String,
     pub redis_error: String,
     pub celery_status: String,
+    pub summary: TasksSummaryOverview,
 }
 
 impl std::fmt::Display for Tasks {
@@ -11242,13 +11659,14 @@ impl std::fmt::Display for Tasks {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for Tasks {
-    const LENGTH: usize = 4;
+    const LENGTH: usize = 5;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             self.redis_url.clone().into(),
             self.redis_status.clone().into(),
             self.redis_error.clone().into(),
             self.celery_status.clone().into(),
+            format!("{:?}", self.summary).into(),
         ]
     }
 
@@ -11258,78 +11676,24 @@ impl tabled::Tabled for Tasks {
             "redis_status".into(),
             "redis_error".into(),
             "celery_status".into(),
+            "summary".into(),
         ]
     }
-}
-
-#[doc = "Name of the task that was run\n\n* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `check_sanity` - Check Sanity\n* `index_optimize` - Index Optimize"]
-#[derive(
-    serde :: Serialize,
-    serde :: Deserialize,
-    PartialEq,
-    Hash,
-    Debug,
-    Clone,
-    schemars :: JsonSchema,
-    parse_display :: FromStr,
-    parse_display :: Display,
-)]
-#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
-#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum TaskName {
-    #[serde(rename = "consume_file")]
-    #[display("consume_file")]
-    ConsumeFile,
-    #[serde(rename = "train_classifier")]
-    #[display("train_classifier")]
-    TrainClassifier,
-    #[serde(rename = "check_sanity")]
-    #[display("check_sanity")]
-    CheckSanity,
-    #[serde(rename = "index_optimize")]
-    #[display("index_optimize")]
-    IndexOptimize,
 }
 
 #[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
-pub struct TasksView {
-    pub id: i64,
-    #[doc = "Celery ID for the Task that was run"]
-    pub task_id: String,
-    #[doc = "Name of the task that was run\n\n* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `check_sanity` - Check Sanity\n* `index_optimize` - Index Optimize"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub task_name: Option<TaskName>,
-    #[doc = "Name of the file which the Task was run for"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub task_file_name: Option<String>,
-    #[doc = "Datetime field when the task result was created in UTC"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_created: Option<chrono::DateTime<chrono::Utc>>,
-    #[doc = "Datetime field when the task was completed in UTC"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_done: Option<chrono::DateTime<chrono::Utc>>,
-    #[doc = "The type of task that was run\n\n* `auto_task` - Auto Task\n* `scheduled_task` - Scheduled Task\n* `manual_task` - Manual Task"]
-    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
-    pub type_: Option<TasksViewTypeEnum>,
-    #[doc = "Current state of the task being run\n\n* `FAILURE` - FAILURE\n* `PENDING` - PENDING\n* `RECEIVED` - RECEIVED\n* `RETRY` - RETRY\n* `REVOKED` - REVOKED\n* `STARTED` - STARTED\n* `SUCCESS` - SUCCESS"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub status: Option<StatusEnum>,
-    #[doc = "The data returned by the task"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub result: Option<String>,
-    #[doc = "If the task is acknowledged via the frontend or API"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub acknowledged: Option<bool>,
-    #[serde(default)]
-    pub related_document: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub owner: Option<i64>,
+pub struct TasksSummaryOverview {
+    pub days: i64,
+    pub total_count: i64,
+    pub pending_count: i64,
+    pub success_count: i64,
+    pub failure_count: i64,
 }
 
-impl std::fmt::Display for TasksView {
+impl std::fmt::Display for TasksSummaryOverview {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
         write!(
             f,
@@ -11340,218 +11704,27 @@ impl std::fmt::Display for TasksView {
 }
 
 #[cfg(feature = "tabled")]
-impl tabled::Tabled for TasksView {
-    const LENGTH: usize = 12;
+impl tabled::Tabled for TasksSummaryOverview {
+    const LENGTH: usize = 5;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            format!("{:?}", self.id).into(),
-            self.task_id.clone().into(),
-            if let Some(task_name) = &self.task_name {
-                format!("{task_name:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(task_file_name) = &self.task_file_name {
-                format!("{task_file_name:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(date_created) = &self.date_created {
-                format!("{date_created:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(date_done) = &self.date_done {
-                format!("{date_done:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(type_) = &self.type_ {
-                format!("{type_:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(status) = &self.status {
-                format!("{status:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(result) = &self.result {
-                format!("{result:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(acknowledged) = &self.acknowledged {
-                format!("{acknowledged:?}").into()
-            } else {
-                String::new().into()
-            },
-            format!("{:?}", self.related_document).into(),
-            if let Some(owner) = &self.owner {
-                format!("{owner:?}").into()
-            } else {
-                String::new().into()
-            },
+            format!("{:?}", self.days).into(),
+            format!("{:?}", self.total_count).into(),
+            format!("{:?}", self.pending_count).into(),
+            format!("{:?}", self.success_count).into(),
+            format!("{:?}", self.failure_count).into(),
         ]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec![
-            "id".into(),
-            "task_id".into(),
-            "task_name".into(),
-            "task_file_name".into(),
-            "date_created".into(),
-            "date_done".into(),
-            "type_".into(),
-            "status".into(),
-            "result".into(),
-            "acknowledged".into(),
-            "related_document".into(),
-            "owner".into(),
+            "days".into(),
+            "total_count".into(),
+            "pending_count".into(),
+            "success_count".into(),
+            "failure_count".into(),
         ]
     }
-}
-
-#[derive(
-    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
-)]
-#[allow(non_snake_case)]
-pub struct TasksViewRequest {
-    #[doc = "Celery ID for the Task that was run"]
-    pub task_id: String,
-    #[doc = "Name of the task that was run\n\n* `consume_file` - Consume File\n* `train_classifier` - Train Classifier\n* `check_sanity` - Check Sanity\n* `index_optimize` - Index Optimize"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub task_name: Option<TaskName>,
-    #[doc = "Name of the file which the Task was run for"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub task_file_name: Option<String>,
-    #[doc = "Datetime field when the task result was created in UTC"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_created: Option<chrono::DateTime<chrono::Utc>>,
-    #[doc = "Datetime field when the task was completed in UTC"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub date_done: Option<chrono::DateTime<chrono::Utc>>,
-    #[doc = "The type of task that was run\n\n* `auto_task` - Auto Task\n* `scheduled_task` - Scheduled Task\n* `manual_task` - Manual Task"]
-    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
-    pub type_: Option<TasksViewTypeEnum>,
-    #[doc = "Current state of the task being run\n\n* `FAILURE` - FAILURE\n* `PENDING` - PENDING\n* `RECEIVED` - RECEIVED\n* `RETRY` - RETRY\n* `REVOKED` - REVOKED\n* `STARTED` - STARTED\n* `SUCCESS` - SUCCESS"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub status: Option<StatusEnum>,
-    #[doc = "The data returned by the task"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub result: Option<String>,
-    #[doc = "If the task is acknowledged via the frontend or API"]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub acknowledged: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub owner: Option<i64>,
-}
-
-impl std::fmt::Display for TasksViewRequest {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
-        write!(
-            f,
-            "{}",
-            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
-        )
-    }
-}
-
-#[cfg(feature = "tabled")]
-impl tabled::Tabled for TasksViewRequest {
-    const LENGTH: usize = 10;
-    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![
-            self.task_id.clone().into(),
-            if let Some(task_name) = &self.task_name {
-                format!("{task_name:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(task_file_name) = &self.task_file_name {
-                format!("{task_file_name:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(date_created) = &self.date_created {
-                format!("{date_created:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(date_done) = &self.date_done {
-                format!("{date_done:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(type_) = &self.type_ {
-                format!("{type_:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(status) = &self.status {
-                format!("{status:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(result) = &self.result {
-                format!("{result:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(acknowledged) = &self.acknowledged {
-                format!("{acknowledged:?}").into()
-            } else {
-                String::new().into()
-            },
-            if let Some(owner) = &self.owner {
-                format!("{owner:?}").into()
-            } else {
-                String::new().into()
-            },
-        ]
-    }
-
-    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec![
-            "task_id".into(),
-            "task_name".into(),
-            "task_file_name".into(),
-            "date_created".into(),
-            "date_done".into(),
-            "type_".into(),
-            "status".into(),
-            "result".into(),
-            "acknowledged".into(),
-            "owner".into(),
-        ]
-    }
-}
-
-#[doc = "* `auto_task` - Auto Task\n* `scheduled_task` - Scheduled Task\n* `manual_task` - Manual Task"]
-#[derive(
-    serde :: Serialize,
-    serde :: Deserialize,
-    PartialEq,
-    Hash,
-    Debug,
-    Clone,
-    schemars :: JsonSchema,
-    parse_display :: FromStr,
-    parse_display :: Display,
-)]
-#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
-#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum TasksViewTypeEnum {
-    #[serde(rename = "auto_task")]
-    #[display("auto_task")]
-    AutoTask,
-    #[serde(rename = "scheduled_task")]
-    #[display("scheduled_task")]
-    ScheduledTask,
-    #[serde(rename = "manual_task")]
-    #[display("manual_task")]
-    ManualTask,
 }
 
 #[doc = "* `none` - None\n* `strip` - Strip whitespace\n* `uppercase` - Uppercase\n* `lowercase` - Lowercase\n* `numeric` - Numeric only\n* `strip_punctuation` - Remove leading/trailing punctuation\n* `date` - Parse date\n* `qr_code` - Read QR/barcode"]
@@ -11655,6 +11828,44 @@ impl tabled::Tabled for TrashRequest {
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["documents".into(), "action".into()]
     }
+}
+
+#[doc = "* `scheduled` - Scheduled\n* `web_ui` - Web UI\n* `api_upload` - API Upload\n* `folder_consume` - Folder Consume\n* `email_consume` - Email Consume\n* `system` - System\n* `manual` - Manual"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum TriggerSourceEnum {
+    #[serde(rename = "scheduled")]
+    #[display("scheduled")]
+    Scheduled,
+    #[serde(rename = "web_ui")]
+    #[display("web_ui")]
+    WebUi,
+    #[serde(rename = "api_upload")]
+    #[display("api_upload")]
+    ApiUpload,
+    #[serde(rename = "folder_consume")]
+    #[display("folder_consume")]
+    FolderConsume,
+    #[serde(rename = "email_consume")]
+    #[display("email_consume")]
+    EmailConsume,
+    #[serde(rename = "system")]
+    #[display("system")]
+    System,
+    #[serde(rename = "manual")]
+    #[display("manual")]
+    Manual,
 }
 
 #[derive(
@@ -13682,27 +13893,21 @@ impl tabled::Tabled for ProfileTotpCreateRequestBody {
 )]
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum Status {
-    #[serde(rename = "FAILURE")]
-    #[display("FAILURE")]
+pub enum ListStatus {
+    #[serde(rename = "failure")]
+    #[display("failure")]
     Failure,
-    #[serde(rename = "PENDING")]
-    #[display("PENDING")]
+    #[serde(rename = "pending")]
+    #[display("pending")]
     Pending,
-    #[serde(rename = "RECEIVED")]
-    #[display("RECEIVED")]
-    Received,
-    #[serde(rename = "RETRY")]
-    #[display("RETRY")]
-    Retry,
-    #[serde(rename = "REVOKED")]
-    #[display("REVOKED")]
+    #[serde(rename = "revoked")]
+    #[display("revoked")]
     Revoked,
-    #[serde(rename = "STARTED")]
-    #[display("STARTED")]
+    #[serde(rename = "started")]
+    #[display("started")]
     Started,
-    #[serde(rename = "SUCCESS")]
-    #[display("SUCCESS")]
+    #[serde(rename = "success")]
+    #[display("success")]
     Success,
 }
 
@@ -13719,16 +13924,43 @@ pub enum Status {
 )]
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum ListTaskName {
-    #[serde(rename = "check_sanity")]
-    #[display("check_sanity")]
-    CheckSanity,
+pub enum TaskType {
+    #[serde(rename = "apply_ai_suggestions")]
+    #[display("apply_ai_suggestions")]
+    ApplyAiSuggestions,
+    #[serde(rename = "build_share_link")]
+    #[display("build_share_link")]
+    BuildShareLink,
+    #[serde(rename = "bulk_delete")]
+    #[display("bulk_delete")]
+    BulkDelete,
+    #[serde(rename = "bulk_update")]
+    #[display("bulk_update")]
+    BulkUpdate,
+    #[serde(rename = "check_workflows")]
+    #[display("check_workflows")]
+    CheckWorkflows,
     #[serde(rename = "consume_file")]
     #[display("consume_file")]
     ConsumeFile,
+    #[serde(rename = "empty_trash")]
+    #[display("empty_trash")]
+    EmptyTrash,
     #[serde(rename = "index_optimize")]
     #[display("index_optimize")]
     IndexOptimize,
+    #[serde(rename = "llm_index")]
+    #[display("llm_index")]
+    LlmIndex,
+    #[serde(rename = "mail_fetch")]
+    #[display("mail_fetch")]
+    MailFetch,
+    #[serde(rename = "reprocess_document")]
+    #[display("reprocess_document")]
+    ReprocessDocument,
+    #[serde(rename = "sanity_check")]
+    #[display("sanity_check")]
+    SanityCheck,
     #[serde(rename = "train_classifier")]
     #[display("train_classifier")]
     TrainClassifier,
@@ -13747,44 +13979,364 @@ pub enum ListTaskName {
 )]
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
 #[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
-pub enum Type {
-    #[serde(rename = "auto_task")]
-    #[display("auto_task")]
-    AutoTask,
-    #[serde(rename = "manual_task")]
-    #[display("manual_task")]
-    ManualTask,
-    #[serde(rename = "scheduled_task")]
-    #[display("scheduled_task")]
-    ScheduledTask,
+pub enum TriggerSource {
+    #[serde(rename = "api_upload")]
+    #[display("api_upload")]
+    ApiUpload,
+    #[serde(rename = "email_consume")]
+    #[display("email_consume")]
+    EmailConsume,
+    #[serde(rename = "folder_consume")]
+    #[display("folder_consume")]
+    FolderConsume,
+    #[serde(rename = "manual")]
+    #[display("manual")]
+    Manual,
+    #[serde(rename = "scheduled")]
+    #[display("scheduled")]
+    Scheduled,
+    #[serde(rename = "system")]
+    #[display("system")]
+    System,
+    #[serde(rename = "web_ui")]
+    #[display("web_ui")]
+    WebUi,
 }
 
 #[derive(
-    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
 )]
-#[allow(non_snake_case)]
-pub struct AcknowledgeTasksRequestBody {
-    pub tasks: Vec<i64>,
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ListTaskType {
+    #[serde(rename = "apply_ai_suggestions")]
+    #[display("apply_ai_suggestions")]
+    ApplyAiSuggestions,
+    #[serde(rename = "build_share_link")]
+    #[display("build_share_link")]
+    BuildShareLink,
+    #[serde(rename = "bulk_delete")]
+    #[display("bulk_delete")]
+    BulkDelete,
+    #[serde(rename = "bulk_update")]
+    #[display("bulk_update")]
+    BulkUpdate,
+    #[serde(rename = "check_workflows")]
+    #[display("check_workflows")]
+    CheckWorkflows,
+    #[serde(rename = "consume_file")]
+    #[display("consume_file")]
+    ConsumeFile,
+    #[serde(rename = "empty_trash")]
+    #[display("empty_trash")]
+    EmptyTrash,
+    #[serde(rename = "index_optimize")]
+    #[display("index_optimize")]
+    IndexOptimize,
+    #[serde(rename = "llm_index")]
+    #[display("llm_index")]
+    LlmIndex,
+    #[serde(rename = "mail_fetch")]
+    #[display("mail_fetch")]
+    MailFetch,
+    #[serde(rename = "reprocess_document")]
+    #[display("reprocess_document")]
+    ReprocessDocument,
+    #[serde(rename = "sanity_check")]
+    #[display("sanity_check")]
+    SanityCheck,
+    #[serde(rename = "train_classifier")]
+    #[display("train_classifier")]
+    TrainClassifier,
 }
 
-impl std::fmt::Display for AcknowledgeTasksRequestBody {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
-        write!(
-            f,
-            "{}",
-            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
-        )
-    }
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ListTriggerSource {
+    #[serde(rename = "api_upload")]
+    #[display("api_upload")]
+    ApiUpload,
+    #[serde(rename = "email_consume")]
+    #[display("email_consume")]
+    EmailConsume,
+    #[serde(rename = "folder_consume")]
+    #[display("folder_consume")]
+    FolderConsume,
+    #[serde(rename = "manual")]
+    #[display("manual")]
+    Manual,
+    #[serde(rename = "scheduled")]
+    #[display("scheduled")]
+    Scheduled,
+    #[serde(rename = "system")]
+    #[display("system")]
+    System,
+    #[serde(rename = "web_ui")]
+    #[display("web_ui")]
+    WebUi,
 }
 
-#[cfg(feature = "tabled")]
-impl tabled::Tabled for AcknowledgeTasksRequestBody {
-    const LENGTH: usize = 1;
-    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![format!("{:?}", self.tasks).into()]
-    }
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ActiveListStatus {
+    #[serde(rename = "failure")]
+    #[display("failure")]
+    Failure,
+    #[serde(rename = "pending")]
+    #[display("pending")]
+    Pending,
+    #[serde(rename = "revoked")]
+    #[display("revoked")]
+    Revoked,
+    #[serde(rename = "started")]
+    #[display("started")]
+    Started,
+    #[serde(rename = "success")]
+    #[display("success")]
+    Success,
+}
 
-    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["tasks".into()]
-    }
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ActiveListTaskType {
+    #[serde(rename = "apply_ai_suggestions")]
+    #[display("apply_ai_suggestions")]
+    ApplyAiSuggestions,
+    #[serde(rename = "build_share_link")]
+    #[display("build_share_link")]
+    BuildShareLink,
+    #[serde(rename = "bulk_delete")]
+    #[display("bulk_delete")]
+    BulkDelete,
+    #[serde(rename = "bulk_update")]
+    #[display("bulk_update")]
+    BulkUpdate,
+    #[serde(rename = "check_workflows")]
+    #[display("check_workflows")]
+    CheckWorkflows,
+    #[serde(rename = "consume_file")]
+    #[display("consume_file")]
+    ConsumeFile,
+    #[serde(rename = "empty_trash")]
+    #[display("empty_trash")]
+    EmptyTrash,
+    #[serde(rename = "index_optimize")]
+    #[display("index_optimize")]
+    IndexOptimize,
+    #[serde(rename = "llm_index")]
+    #[display("llm_index")]
+    LlmIndex,
+    #[serde(rename = "mail_fetch")]
+    #[display("mail_fetch")]
+    MailFetch,
+    #[serde(rename = "reprocess_document")]
+    #[display("reprocess_document")]
+    ReprocessDocument,
+    #[serde(rename = "sanity_check")]
+    #[display("sanity_check")]
+    SanityCheck,
+    #[serde(rename = "train_classifier")]
+    #[display("train_classifier")]
+    TrainClassifier,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum ActiveListTriggerSource {
+    #[serde(rename = "api_upload")]
+    #[display("api_upload")]
+    ApiUpload,
+    #[serde(rename = "email_consume")]
+    #[display("email_consume")]
+    EmailConsume,
+    #[serde(rename = "folder_consume")]
+    #[display("folder_consume")]
+    FolderConsume,
+    #[serde(rename = "manual")]
+    #[display("manual")]
+    Manual,
+    #[serde(rename = "scheduled")]
+    #[display("scheduled")]
+    Scheduled,
+    #[serde(rename = "system")]
+    #[display("system")]
+    System,
+    #[serde(rename = "web_ui")]
+    #[display("web_ui")]
+    WebUi,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum SummaryListStatus {
+    #[serde(rename = "failure")]
+    #[display("failure")]
+    Failure,
+    #[serde(rename = "pending")]
+    #[display("pending")]
+    Pending,
+    #[serde(rename = "revoked")]
+    #[display("revoked")]
+    Revoked,
+    #[serde(rename = "started")]
+    #[display("started")]
+    Started,
+    #[serde(rename = "success")]
+    #[display("success")]
+    Success,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum SummaryListTaskType {
+    #[serde(rename = "apply_ai_suggestions")]
+    #[display("apply_ai_suggestions")]
+    ApplyAiSuggestions,
+    #[serde(rename = "build_share_link")]
+    #[display("build_share_link")]
+    BuildShareLink,
+    #[serde(rename = "bulk_delete")]
+    #[display("bulk_delete")]
+    BulkDelete,
+    #[serde(rename = "bulk_update")]
+    #[display("bulk_update")]
+    BulkUpdate,
+    #[serde(rename = "check_workflows")]
+    #[display("check_workflows")]
+    CheckWorkflows,
+    #[serde(rename = "consume_file")]
+    #[display("consume_file")]
+    ConsumeFile,
+    #[serde(rename = "empty_trash")]
+    #[display("empty_trash")]
+    EmptyTrash,
+    #[serde(rename = "index_optimize")]
+    #[display("index_optimize")]
+    IndexOptimize,
+    #[serde(rename = "llm_index")]
+    #[display("llm_index")]
+    LlmIndex,
+    #[serde(rename = "mail_fetch")]
+    #[display("mail_fetch")]
+    MailFetch,
+    #[serde(rename = "reprocess_document")]
+    #[display("reprocess_document")]
+    ReprocessDocument,
+    #[serde(rename = "sanity_check")]
+    #[display("sanity_check")]
+    SanityCheck,
+    #[serde(rename = "train_classifier")]
+    #[display("train_classifier")]
+    TrainClassifier,
+}
+
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum SummaryListTriggerSource {
+    #[serde(rename = "api_upload")]
+    #[display("api_upload")]
+    ApiUpload,
+    #[serde(rename = "email_consume")]
+    #[display("email_consume")]
+    EmailConsume,
+    #[serde(rename = "folder_consume")]
+    #[display("folder_consume")]
+    FolderConsume,
+    #[serde(rename = "manual")]
+    #[display("manual")]
+    Manual,
+    #[serde(rename = "scheduled")]
+    #[display("scheduled")]
+    Scheduled,
+    #[serde(rename = "system")]
+    #[display("system")]
+    System,
+    #[serde(rename = "web_ui")]
+    #[display("web_ui")]
+    WebUi,
 }
