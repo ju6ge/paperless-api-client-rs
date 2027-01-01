@@ -16589,6 +16589,31 @@ impl tabled::Tabled for DocumentShareLinksResponse {
 }
 
 #[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum Id {
+    #[serde(rename = "celery")]
+    #[display("celery")]
+    Celery,
+    #[serde(rename = "mail")]
+    #[display("mail")]
+    Mail,
+    #[serde(rename = "paperless")]
+    #[display("paperless")]
+    Paperless,
+}
+
+#[derive(
     serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
 )]
 #[allow(non_snake_case)]
