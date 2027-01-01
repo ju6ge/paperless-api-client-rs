@@ -1690,6 +1690,49 @@ impl tabled::Tabled for ApplicationConfigurationRequest {
     }
 }
 
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct ArchiveMetadataEntry {
+    pub namespace: String,
+    pub prefix: String,
+    pub key: String,
+    pub value: String,
+}
+
+impl std::fmt::Display for ArchiveMetadataEntry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for ArchiveMetadataEntry {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.namespace.clone().into(),
+            self.prefix.clone().into(),
+            self.key.clone().into(),
+            self.value.clone().into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "namespace".into(),
+            "prefix".into(),
+            "key".into(),
+            "value".into(),
+        ]
+    }
+}
+
 #[doc = "* `1` - Do not assign a correspondent\n* `2` - Use mail address\n* `3` - Use name (or mail address if not available)\n* `4` - Use correspondent selected below"]
 #[derive(
     serde_repr :: Serialize_repr,
@@ -1757,6 +1800,100 @@ pub enum AttachmentTypeEnum {
     OnlyProcessAttachments = 1,
     #[doc = "Process all files, including 'inline' attachments."]
     ProcessAllFilesIncludingInlineAttachments = 2,
+}
+
+#[doc = "* `Codabar` - Codabar\n* `Code39` - Code 39\n* `Code39Std` - Code 39 Standard\n* `Code39Ext` - Code 39 Extended\n* `Code32` - Code 32\n* `PZN` - Pharmazentralnummer\n* `Code93` - Code 93\n* `Code128` - Code 128\n* `ITF` - ITF\n* `ITF14` - ITF-14\n* `DataBar` - DataBar\n* `DataBarOmni` - DataBar Omni\n* `DataBarStk` - DataBar Stacked\n* `DataBarStkOmni` - DataBar Stacked Omni\n* `DataBarLtd` - DataBar Limited\n* `DataBarExp` - DataBar Expanded\n* `DataBarExpStk` - DataBar Expanded Stacked\n* `EANUPC` - EAN/UPC\n* `EAN13` - EAN-13\n* `EAN8` - EAN-8\n* `EAN5` - EAN-5\n* `EAN2` - EAN-2\n* `ISBN` - ISBN\n* `UPCA` - UPC-A\n* `UPCE` - UPC-E\n* `Telepen` - Telepen\n* `TelepenAlpha` - Telepen Alpha\n* `TelepenNumeric` - Telepen Numeric\n* `OtherBarcode` - Other barcode\n* `DXFilmEdge` - DX Film Edge\n* `PDF417` - PDF417\n* `CompactPDF417` - Compact PDF417\n* `MicroPDF417` - MicroPDF417\n* `Aztec` - Aztec\n* `AztecCode` - Aztec Code\n* `AztecRune` - Aztec Rune\n* `QRCode` - QR Code\n* `QRCodeModel1` - QR Code Model 1\n* `QRCodeModel2` - QR Code Model 2\n* `MicroQRCode` - Micro QR Code\n* `RMQRCode` - rMQR Code\n* `DataMatrix` - Data Matrix\n* `MaxiCode` - MaxiCode"]
+#[derive(
+    serde :: Serialize,
+    serde :: Deserialize,
+    PartialEq,
+    Hash,
+    Debug,
+    Clone,
+    schemars :: JsonSchema,
+    parse_display :: FromStr,
+    parse_display :: Display,
+)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "tabled", derive(tabled::Tabled))]
+pub enum BarcodeFormatEnum {
+    Codabar,
+    Code39,
+    Code39Std,
+    Code39Ext,
+    Code32,
+    #[serde(rename = "PZN")]
+    #[display("PZN")]
+    Pzn,
+    Code93,
+    Code128,
+    #[serde(rename = "ITF")]
+    #[display("ITF")]
+    Itf,
+    #[serde(rename = "ITF14")]
+    #[display("ITF14")]
+    Itf14,
+    DataBar,
+    DataBarOmni,
+    DataBarStk,
+    DataBarStkOmni,
+    DataBarLtd,
+    DataBarExp,
+    DataBarExpStk,
+    #[serde(rename = "EANUPC")]
+    #[display("EANUPC")]
+    Eanupc,
+    #[serde(rename = "EAN13")]
+    #[display("EAN13")]
+    Ean13,
+    #[serde(rename = "EAN8")]
+    #[display("EAN8")]
+    Ean8,
+    #[serde(rename = "EAN5")]
+    #[display("EAN5")]
+    Ean5,
+    #[serde(rename = "EAN2")]
+    #[display("EAN2")]
+    Ean2,
+    #[serde(rename = "ISBN")]
+    #[display("ISBN")]
+    Isbn,
+    #[serde(rename = "UPCA")]
+    #[display("UPCA")]
+    Upca,
+    #[serde(rename = "UPCE")]
+    #[display("UPCE")]
+    Upce,
+    Telepen,
+    TelepenAlpha,
+    TelepenNumeric,
+    OtherBarcode,
+    #[serde(rename = "DXFilmEdge")]
+    #[display("DXFilmEdge")]
+    DxfilmEdge,
+    #[serde(rename = "PDF417")]
+    #[display("PDF417")]
+    Pdf417,
+    CompactPDF417,
+    MicroPDF417,
+    Aztec,
+    AztecCode,
+    AztecRune,
+    #[serde(rename = "QRCode")]
+    #[display("QRCode")]
+    Qrcode,
+    #[serde(rename = "QRCodeModel1")]
+    #[display("QRCodeModel1")]
+    QrcodeModel1,
+    #[serde(rename = "QRCodeModel2")]
+    #[display("QRCodeModel2")]
+    QrcodeModel2,
+    MicroQRCode,
+    #[serde(rename = "RMQRCode")]
+    #[display("RMQRCode")]
+    Rmqrcode,
+    DataMatrix,
+    MaxiCode,
 }
 
 #[derive(
@@ -1945,6 +2082,7 @@ impl tabled::Tabled for BulkDownloadRequest {
 #[allow(non_snake_case)]
 pub struct BulkEditDocumentsResult {
     pub result: String,
+    pub task_id: String,
 }
 
 impl std::fmt::Display for BulkEditDocumentsResult {
@@ -1959,13 +2097,13 @@ impl std::fmt::Display for BulkEditDocumentsResult {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for BulkEditDocumentsResult {
-    const LENGTH: usize = 1;
+    const LENGTH: usize = 2;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
-        vec![self.result.clone().into()]
+        vec![self.result.clone().into(), self.task_id.clone().into()]
     }
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
-        vec!["result".into()]
+        vec!["result".into(), "task_id".into()]
     }
 }
 
@@ -3370,7 +3508,7 @@ pub struct Document {
     pub created_date: Option<chrono::NaiveDate>,
     pub modified: chrono::DateTime<chrono::Utc>,
     pub added: chrono::DateTime<chrono::Utc>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
     pub deleted_at: Option<chrono::DateTime<chrono::Utc>>,
     #[doc = "The position of this document in your physical document archive."]
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3379,6 +3517,7 @@ pub struct Document {
     pub original_file_name: Option<String>,
     #[serde(default)]
     pub archived_file_name: Option<String>,
+    pub duplicate_documents: Vec<DuplicateDocumentSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3393,6 +3532,8 @@ pub struct Document {
     #[serde(default)]
     pub page_count: Option<i64>,
     pub mime_type: String,
+    pub root_document: i64,
+    pub versions: Vec<DocumentVersionInfo>,
 }
 
 impl std::fmt::Display for Document {
@@ -3407,7 +3548,7 @@ impl std::fmt::Display for Document {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for Document {
-    const LENGTH: usize = 23;
+    const LENGTH: usize = 26;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.id).into(),
@@ -3437,11 +3578,7 @@ impl tabled::Tabled for Document {
             },
             format!("{:?}", self.modified).into(),
             format!("{:?}", self.added).into(),
-            if let Some(deleted_at) = &self.deleted_at {
-                format!("{deleted_at:?}").into()
-            } else {
-                String::new().into()
-            },
+            format!("{:?}", self.deleted_at).into(),
             if let Some(archive_serial_number) = &self.archive_serial_number {
                 format!("{archive_serial_number:?}").into()
             } else {
@@ -3449,6 +3586,7 @@ impl tabled::Tabled for Document {
             },
             format!("{:?}", self.original_file_name).into(),
             format!("{:?}", self.archived_file_name).into(),
+            format!("{:?}", self.duplicate_documents).into(),
             if let Some(owner) = &self.owner {
                 format!("{owner:?}").into()
             } else {
@@ -3469,6 +3607,8 @@ impl tabled::Tabled for Document {
             },
             format!("{:?}", self.page_count).into(),
             self.mime_type.clone().into(),
+            format!("{:?}", self.root_document).into(),
+            format!("{:?}", self.versions).into(),
         ]
     }
 
@@ -3489,6 +3629,7 @@ impl tabled::Tabled for Document {
             "archive_serial_number".into(),
             "original_file_name".into(),
             "archived_file_name".into(),
+            "duplicate_documents".into(),
             "owner".into(),
             "permissions".into(),
             "user_can_change".into(),
@@ -3497,7 +3638,47 @@ impl tabled::Tabled for Document {
             "custom_fields".into(),
             "page_count".into(),
             "mime_type".into(),
+            "root_document".into(),
+            "versions".into(),
         ]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DocumentBarcode {
+    #[doc = "Page of the original file, starting at 1"]
+    pub page: i64,
+    pub value: String,
+    #[doc = "* `Codabar` - Codabar\n* `Code39` - Code 39\n* `Code39Std` - Code 39 Standard\n* `Code39Ext` - Code 39 Extended\n* `Code32` - Code 32\n* `PZN` - Pharmazentralnummer\n* `Code93` - Code 93\n* `Code128` - Code 128\n* `ITF` - ITF\n* `ITF14` - ITF-14\n* `DataBar` - DataBar\n* `DataBarOmni` - DataBar Omni\n* `DataBarStk` - DataBar Stacked\n* `DataBarStkOmni` - DataBar Stacked Omni\n* `DataBarLtd` - DataBar Limited\n* `DataBarExp` - DataBar Expanded\n* `DataBarExpStk` - DataBar Expanded Stacked\n* `EANUPC` - EAN/UPC\n* `EAN13` - EAN-13\n* `EAN8` - EAN-8\n* `EAN5` - EAN-5\n* `EAN2` - EAN-2\n* `ISBN` - ISBN\n* `UPCA` - UPC-A\n* `UPCE` - UPC-E\n* `Telepen` - Telepen\n* `TelepenAlpha` - Telepen Alpha\n* `TelepenNumeric` - Telepen Numeric\n* `OtherBarcode` - Other barcode\n* `DXFilmEdge` - DX Film Edge\n* `PDF417` - PDF417\n* `CompactPDF417` - Compact PDF417\n* `MicroPDF417` - MicroPDF417\n* `Aztec` - Aztec\n* `AztecCode` - Aztec Code\n* `AztecRune` - Aztec Rune\n* `QRCode` - QR Code\n* `QRCodeModel1` - QR Code Model 1\n* `QRCodeModel2` - QR Code Model 2\n* `MicroQRCode` - Micro QR Code\n* `RMQRCode` - rMQR Code\n* `DataMatrix` - Data Matrix\n* `MaxiCode` - MaxiCode"]
+    pub format: BarcodeFormatEnum,
+}
+
+impl std::fmt::Display for DocumentBarcode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DocumentBarcode {
+    const LENGTH: usize = 3;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.page).into(),
+            self.value.clone().into(),
+            format!("{:?}", self.format).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["page".into(), "value".into(), "format".into()]
     }
 }
 
@@ -4041,6 +4222,43 @@ impl tabled::Tabled for DocumentVersionRequest {
 
     fn headers() -> Vec<std::borrow::Cow<'static, str>> {
         vec!["document".into(), "version_label".into()]
+    }
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct DuplicateDocumentSummary {
+    pub id: i64,
+    pub title: String,
+    #[serde(default)]
+    pub deleted_at: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+impl std::fmt::Display for DuplicateDocumentSummary {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for DuplicateDocumentSummary {
+    const LENGTH: usize = 3;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            format!("{:?}", self.id).into(),
+            self.title.clone().into(),
+            format!("{:?}", self.deleted_at).into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec!["id".into(), "title".into(), "deleted_at".into()]
     }
 }
 
@@ -5471,13 +5689,18 @@ pub struct Metadata {
     pub original_mime_type: String,
     pub media_filename: String,
     pub has_archive_version: bool,
-    pub original_metadata: std::collections::HashMap<String, serde_json::Value>,
-    pub archive_checksum: String,
-    pub archive_media_filename: String,
+    pub original_metadata: Vec<OriginalMetadataEntry>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive_checksum: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive_media_filename: Option<String>,
     pub original_filename: String,
-    pub archive_size: i64,
-    pub archive_metadata: std::collections::HashMap<String, serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive_size: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive_metadata: Option<Vec<ArchiveMetadataEntry>>,
     pub lang: String,
+    pub barcodes: Vec<DocumentBarcode>,
 }
 
 impl std::fmt::Display for Metadata {
@@ -5492,7 +5715,7 @@ impl std::fmt::Display for Metadata {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for Metadata {
-    const LENGTH: usize = 12;
+    const LENGTH: usize = 13;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             self.original_checksum.clone().into(),
@@ -5501,12 +5724,29 @@ impl tabled::Tabled for Metadata {
             self.media_filename.clone().into(),
             format!("{:?}", self.has_archive_version).into(),
             format!("{:?}", self.original_metadata).into(),
-            self.archive_checksum.clone().into(),
-            self.archive_media_filename.clone().into(),
+            if let Some(archive_checksum) = &self.archive_checksum {
+                format!("{archive_checksum:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(archive_media_filename) = &self.archive_media_filename {
+                format!("{archive_media_filename:?}").into()
+            } else {
+                String::new().into()
+            },
             self.original_filename.clone().into(),
-            format!("{:?}", self.archive_size).into(),
-            format!("{:?}", self.archive_metadata).into(),
+            if let Some(archive_size) = &self.archive_size {
+                format!("{archive_size:?}").into()
+            } else {
+                String::new().into()
+            },
+            if let Some(archive_metadata) = &self.archive_metadata {
+                format!("{archive_metadata:?}").into()
+            } else {
+                String::new().into()
+            },
             self.lang.clone().into(),
+            format!("{:?}", self.barcodes).into(),
         ]
     }
 
@@ -5524,6 +5764,7 @@ impl tabled::Tabled for Metadata {
             "archive_size".into(),
             "archive_metadata".into(),
             "lang".into(),
+            "barcodes".into(),
         ]
     }
 }
@@ -6614,6 +6855,49 @@ pub enum OperationEnum {
     #[serde(rename = "delete")]
     #[display("delete")]
     Delete,
+}
+
+#[derive(
+    serde :: Serialize, serde :: Deserialize, PartialEq, Debug, Clone, schemars :: JsonSchema,
+)]
+#[allow(non_snake_case)]
+pub struct OriginalMetadataEntry {
+    pub namespace: String,
+    pub prefix: String,
+    pub key: String,
+    pub value: String,
+}
+
+impl std::fmt::Display for OriginalMetadataEntry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(
+            f,
+            "{}",
+            serde_json::to_string_pretty(self).map_err(|_| std::fmt::Error)?
+        )
+    }
+}
+
+#[cfg(feature = "tabled")]
+impl tabled::Tabled for OriginalMetadataEntry {
+    const LENGTH: usize = 4;
+    fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            self.namespace.clone().into(),
+            self.prefix.clone().into(),
+            self.key.clone().into(),
+            self.value.clone().into(),
+        ]
+    }
+
+    fn headers() -> Vec<std::borrow::Cow<'static, str>> {
+        vec![
+            "namespace".into(),
+            "prefix".into(),
+            "key".into(),
+            "value".into(),
+        ]
+    }
 }
 
 #[doc = "* `pdf` - pdf\n* `pdfa` - pdfa\n* `pdfa-1` - pdfa-1\n* `pdfa-2` - pdfa-2\n* `pdfa-3` - pdfa-3"]
