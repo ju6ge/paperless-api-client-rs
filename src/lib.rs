@@ -84,15 +84,21 @@ mod methods;
 #[cfg(feature = "requests")]
 pub mod oauth;
 #[cfg(feature = "requests")]
+pub mod ocr_templates;
+#[cfg(feature = "requests")]
 pub mod processed_mail;
 #[cfg(feature = "requests")]
 pub mod profile;
+#[cfg(feature = "requests")]
+pub mod release_notes;
 #[cfg(feature = "requests")]
 pub mod remote_version;
 #[cfg(feature = "requests")]
 pub mod saved_views;
 #[cfg(feature = "requests")]
 pub mod search;
+#[cfg(feature = "requests")]
+pub mod share_link_bundles;
 #[cfg(feature = "requests")]
 pub mod share_links;
 #[cfg(feature = "requests")]
@@ -417,6 +423,11 @@ impl Client {
         oauth::Oauth::new(self.clone())
     }
 
+    /// Return a reference to an interface that provides access to ocr_templates operations.
+    pub fn ocr_templates(&self) -> ocr_templates::OcrTemplates {
+        ocr_templates::OcrTemplates::new(self.clone())
+    }
+
     /// Return a reference to an interface that provides access to processed_mail operations.
     pub fn processed_mail(&self) -> processed_mail::ProcessedMail {
         processed_mail::ProcessedMail::new(self.clone())
@@ -425,6 +436,11 @@ impl Client {
     /// Return a reference to an interface that provides access to profile operations.
     pub fn profile(&self) -> profile::Profile {
         profile::Profile::new(self.clone())
+    }
+
+    /// Return a reference to an interface that provides access to release_notes operations.
+    pub fn release_notes(&self) -> release_notes::ReleaseNotes {
+        release_notes::ReleaseNotes::new(self.clone())
     }
 
     /// Return a reference to an interface that provides access to remote_version operations.
@@ -440,6 +456,11 @@ impl Client {
     /// Return a reference to an interface that provides access to search operations.
     pub fn search(&self) -> search::Search {
         search::Search::new(self.clone())
+    }
+
+    /// Return a reference to an interface that provides access to share_link_bundles operations.
+    pub fn share_link_bundles(&self) -> share_link_bundles::ShareLinkBundles {
+        share_link_bundles::ShareLinkBundles::new(self.clone())
     }
 
     /// Return a reference to an interface that provides access to share_links operations.
