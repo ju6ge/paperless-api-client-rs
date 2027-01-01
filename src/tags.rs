@@ -32,7 +32,7 @@ impl Tags {
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/tags/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = full_perms {
             query_params.push(("full_perms", format!("{p}")));
@@ -197,7 +197,7 @@ impl Tags {
             http::Method::POST,
             format!("{}/{}", self.client.base_url, "api/tags/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -234,7 +234,7 @@ impl Tags {
                 "api/tags/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = full_perms {
             query_params.push(("full_perms", format!("{p}")));
@@ -276,7 +276,7 @@ impl Tags {
                 "api/tags/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -309,7 +309,7 @@ impl Tags {
                 "api/tags/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -339,7 +339,7 @@ impl Tags {
                 "api/tags/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();

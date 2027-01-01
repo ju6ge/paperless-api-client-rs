@@ -26,7 +26,7 @@ impl ProcessedMail {
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/processed_mail/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = ordering {
             query_params.push(("ordering", p));
@@ -159,7 +159,7 @@ impl ProcessedMail {
                 "api/processed_mail/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -193,7 +193,7 @@ impl ProcessedMail {
                 self.client.base_url, "api/processed_mail/bulk_delete/"
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();

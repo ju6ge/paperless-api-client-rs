@@ -30,7 +30,7 @@ impl CustomFields {
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/custom_fields/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = id {
             query_params.push(("id", format!("{p}")));
@@ -184,7 +184,7 @@ impl CustomFields {
             http::Method::POST,
             format!("{}/{}", self.client.base_url, "api/custom_fields/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -220,7 +220,7 @@ impl CustomFields {
                 "api/custom_fields/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -256,7 +256,7 @@ impl CustomFields {
                 "api/custom_fields/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -289,7 +289,7 @@ impl CustomFields {
                 "api/custom_fields/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -319,7 +319,7 @@ impl CustomFields {
                 "api/custom_fields/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();

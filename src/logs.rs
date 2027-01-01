@@ -19,7 +19,7 @@ impl Logs {
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/logs/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -55,7 +55,7 @@ impl Logs {
                 "api/logs/{id}/".replace("{id}", id)
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = limit {
             query_params.push(("limit", format!("{p}")));

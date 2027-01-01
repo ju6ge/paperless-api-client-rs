@@ -28,7 +28,7 @@ impl Groups {
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/groups/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = name_icontains {
             query_params.push(("name__icontains", p));
@@ -169,7 +169,7 @@ impl Groups {
             http::Method::POST,
             format!("{}/{}", self.client.base_url, "api/groups/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -205,7 +205,7 @@ impl Groups {
                 "api/groups/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -241,7 +241,7 @@ impl Groups {
                 "api/groups/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -274,7 +274,7 @@ impl Groups {
                 "api/groups/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -304,7 +304,7 @@ impl Groups {
                 "api/groups/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();

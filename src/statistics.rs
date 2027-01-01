@@ -22,7 +22,7 @@ impl Statistics {
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/statistics/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {

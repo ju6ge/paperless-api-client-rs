@@ -132,7 +132,7 @@ impl Documents {
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/documents/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = added_date_gt {
             query_params.push(("added__date__gt", format!("{p}")));
@@ -904,7 +904,7 @@ impl Documents {
                 "api/documents/{doc_id}/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = fields {
             query_params.push(("fields", itertools::join(p, ",")));
@@ -950,7 +950,7 @@ impl Documents {
                 "api/documents/{doc_id}/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -983,7 +983,7 @@ impl Documents {
                 "api/documents/{doc_id}/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -1013,7 +1013,7 @@ impl Documents {
                 "api/documents/{doc_id}/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -1050,7 +1050,7 @@ impl Documents {
                 "api/documents/{doc_id}/download/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = original {
             query_params.push(("original", format!("{p}")));
@@ -1092,7 +1092,7 @@ impl Documents {
                 "api/documents/{doc_id}/email/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -1130,7 +1130,7 @@ impl Documents {
                 "api/documents/{doc_id}/history/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = page {
             query_params.push(("page", format!("{p}")));
@@ -1254,7 +1254,7 @@ impl Documents {
                 "api/documents/{doc_id}/metadata/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -1290,7 +1290,7 @@ impl Documents {
                 "api/documents/{doc_id}/notes/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = id {
             query_params.push(("id", format!("{p}")));
@@ -1333,7 +1333,7 @@ impl Documents {
                 "api/documents/{doc_id}/notes/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = id {
             query_params.push(("id", format!("{p}")));
@@ -1376,7 +1376,7 @@ impl Documents {
                 "api/documents/{doc_id}/notes/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = id {
             query_params.push(("id", format!("{p}")));
@@ -1417,7 +1417,7 @@ impl Documents {
                 "api/documents/{doc_id}/preview/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -1452,7 +1452,7 @@ impl Documents {
                 "api/documents/{doc_id}/share_links/".replace("{doc_id}", doc_id)
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -1487,7 +1487,7 @@ impl Documents {
                 "api/documents/{doc_id}/suggestions/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -1522,7 +1522,7 @@ impl Documents {
                 "api/documents/{doc_id}/thumb/".replace("{doc_id}", &format!("{doc_id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -1556,7 +1556,7 @@ impl Documents {
                 self.client.base_url, "api/documents/bulk_download/"
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -1588,7 +1588,7 @@ impl Documents {
             http::Method::POST,
             format!("{}/{}", self.client.base_url, "api/documents/bulk_edit/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -1620,7 +1620,7 @@ impl Documents {
             http::Method::POST,
             format!("{}/{}", self.client.base_url, "api/documents/email/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         req = req.json(body);
         let resp = req.send().await?;
         let status = resp.status();
@@ -1649,7 +1649,7 @@ impl Documents {
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/documents/next_asn/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let resp = req.send().await?;
         let status = resp.status();
         if status.is_success() {
@@ -1684,7 +1684,7 @@ impl Documents {
                 self.client.base_url, "api/documents/post_document/"
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         use std::convert::TryInto;
         let mut form = reqwest::multipart::Form::new();
         let mut json_part = reqwest::multipart::Part::text(serde_json::to_string(&body)?);
@@ -1730,7 +1730,7 @@ impl Documents {
                 self.client.base_url, "api/documents/selection_data/"
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         use std::convert::TryInto;
         let mut form = reqwest::multipart::Form::new();
         let mut json_part = reqwest::multipart::Part::text(serde_json::to_string(&body)?);

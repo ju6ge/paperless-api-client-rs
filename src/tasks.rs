@@ -27,7 +27,7 @@ impl Tasks {
             http::Method::GET,
             format!("{}/{}", self.client.base_url, "api/tasks/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = acknowledged {
             query_params.push(("acknowledged", format!("{p}")));
@@ -89,7 +89,7 @@ impl Tasks {
                 "api/tasks/{id}/".replace("{id}", &format!("{id}"))
             ),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = task_id {
             query_params.push(("task_id", p));
@@ -127,7 +127,7 @@ impl Tasks {
             http::Method::POST,
             format!("{}/{}", self.client.base_url, "api/tasks/acknowledge/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = task_id {
             query_params.push(("task_id", p));
@@ -166,7 +166,7 @@ impl Tasks {
             http::Method::POST,
             format!("{}/{}", self.client.base_url, "api/tasks/run/"),
         );
-        req = req.header("Authorization", format!("Token {}", &self.client.token));
+        req = req.header("Authorization", format!("Token {}", self.client.token));
         let mut query_params = vec![];
         if let Some(p) = task_id {
             query_params.push(("task_id", p));
