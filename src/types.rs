@@ -13182,6 +13182,7 @@ pub struct ShareLink {
     pub slug: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub document: Option<i64>,
+    pub document_title: String,
     #[doc = "* `archive` - Archive\n* `original` - Original"]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file_version: Option<FileVersionEnum>,
@@ -13199,7 +13200,7 @@ impl std::fmt::Display for ShareLink {
 
 #[cfg(feature = "tabled")]
 impl tabled::Tabled for ShareLink {
-    const LENGTH: usize = 6;
+    const LENGTH: usize = 7;
     fn fields(&self) -> Vec<std::borrow::Cow<'static, str>> {
         vec![
             format!("{:?}", self.id).into(),
@@ -13215,6 +13216,7 @@ impl tabled::Tabled for ShareLink {
             } else {
                 String::new().into()
             },
+            self.document_title.clone().into(),
             if let Some(file_version) = &self.file_version {
                 format!("{file_version:?}").into()
             } else {
@@ -13230,6 +13232,7 @@ impl tabled::Tabled for ShareLink {
             "expiration".into(),
             "slug".into(),
             "document".into(),
+            "document_title".into(),
             "file_version".into(),
         ]
     }
