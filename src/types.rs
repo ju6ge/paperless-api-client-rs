@@ -3453,7 +3453,8 @@ pub struct Document {
     #[serde(default)]
     pub page_count: Option<i64>,
     pub mime_type: String,
-    pub root_document: i64,
+    #[serde(default)]
+    pub root_document: Option<i64>,
     pub versions: Vec<DocumentVersionInfo>,
 }
 
