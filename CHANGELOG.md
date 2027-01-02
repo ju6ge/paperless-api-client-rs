@@ -12,6 +12,11 @@ This changelog is to keep track of changes to this crate and their compatibilty 
 
 ## Unreleased
 
+## 2027-01-02 paperless-api-client 6.3.1
+
+### Fixed
+- paperless api spec falsely claimed root_document to as required and non-null, while the live api happily delivers null for the value
+
 ## 2026-12-31 paperless-api-client 6.3.0
 
 Sync api client with paperless-ngx v3.6.0 (api v10)
